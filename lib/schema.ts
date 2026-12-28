@@ -157,6 +157,12 @@ create table if not exists consents (
   agreed_at timestamptz not null default now(),
   unique (client_id, psychologist_id, service, version)
 );
+-- Persetujuan online dan tatap muka dicatat terpisah, karena isinya berbeda. Semua persetujuan lama adalah untuk sesi online.
+alter table consents add column if not exists mode text not null default 'online' check (mode in ('online','offline'));
+alter table consents drop constraint if exists consents_client_id_psychologist_id_service_version_key;
+create unique index if not exists consents_once on consents(client_id, psychologist_id, service, mode, version);
+-- Bernilai true bila versi ini juga memuat naskah tatap muka.
+alter table consent_versions add column if not exists offline boolean not null default false;
 create table if not exists access_logs (
   id bigserial primary key,
   at timestamptz not null default now(),

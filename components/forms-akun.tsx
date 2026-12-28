@@ -117,6 +117,8 @@ export function ConsentVersionForm({ sections }: { sections: ConsentSection[] })
       {rows.map((s, i) => (
         <fieldset key={s.key} className="card stack"><legend>Bagian {i + 1}</legend>
           <Field label="Judul" name="title" defaultValue={s.title} required maxLength={150} />
+          <label className="field"><span>Dipakai untuk</span>
+            <select name="mode" defaultValue={s.mode ?? ""}><option value="">Online dan tatap muka</option><option value="online">Online saja</option><option value="offline">Tatap muka saja</option></select></label>
           <Area label="Isi" name="body" defaultValue={s.body} rows={6} required maxLength={5000} />
           {rows.length > 1 && <div><button type="button" className="btn ghost small" onClick={() => setRows(rows.filter((r) => r.key !== s.key))} aria-label={`Hapus bagian ${i + 1}, ${s.title}`}>Hapus bagian ini</button></div>}
         </fieldset>

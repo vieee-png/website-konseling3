@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { User } from "@/lib/auth";
-import { isOverdue, listBookings, msUntil, roomTimeOpen, roomTimes } from "@/lib/data";
-import { SERVICES, serviceName } from "@/lib/config";
+import { isOverdue, listBookings, msUntil, roomOpen, roomTimeOpen, roomTimes } from "@/lib/data";
+import { modeName, SERVICES, serviceName } from "@/lib/config";
 import { jam } from "@/lib/format";
 import { BookingRow, NextSession } from "./booking-row";
 import { Countdown } from "./countdown";
@@ -17,8 +17,8 @@ export async function ClientDashboard({ user }: { user: User }) {
   const unrated = all.filter((b) => b.status === "selesai" && !b.rating).reverse();
   const past = all.filter((b) => ["selesai", "dibatalkan", "kedaluwarsa"].includes(b.status)).reverse();
   const [next, ...later] = confirmed;
-  // Satu persetujuan berlaku untuk semua sesi online dengan psikolog dan layanan yang sama.
-  const unsigned = confirmed.filter((b, i, list) => b.consent === "belum" && list.findIndex((x) => x.consent === "belum" && x.partner_key === b.partner_key && x.service === b.service) === i);
+  // Satu persetujuan berlaku untuk semua sesi dengan psikolog, layanan, dan cara bertemu yang sama.
+  const unsigned = confirmed.filter((b, i, list) => b.consent === "belum" && list.findIndex((x) => x.consent === "belum" && x.partner_key === b.partner_key && x.service === b.service && x.mode === b.mode) === i);
   return (
     <div className="page">
       <header className="greet">
@@ -39,9 +39,9 @@ export async function ClientDashboard({ user }: { user: User }) {
 
       {unsigned.length > 0 && (
         <section className="todo" aria-labelledby="persetujuan">
-          <h2 id="persetujuan">Perlu dibaca sebelum sesi online</h2>
+          <h2 id="persetujuan">Perlu dibaca sebelum sesi</h2>
           <ul>{unsigned.map((b) => (
-            <li key={b.id}><div><strong>Informed consent, {b.partner}</strong><p>{serviceName(b.service)} online. Ruang konseling terbuka setelah Anda menyetujuinya.</p></div><Link className="btn small" href={`/sesi/${b.id}/persetujuan`} aria-label={`Baca persetujuan untuk sesi dengan ${b.partner}`}>Baca persetujuan</Link></li>
+            <li key={b.id}><div><strong>Informed consent, {b.partner}</strong><p>{serviceName(b.service)} {modeName(b.mode)}. {b.mode === "online" ? "Ruang konseling terbuka" : "Sesi bisa dimulai"} setelah Anda menyetujuinya.</p></div><Link className="btn small" href={`/sesi/${b.id}/persetujuan`} aria-label={`Baca persetujuan untuk sesi ${modeName(b.mode)} dengan ${b.partner}`}>Baca persetujuan</Link></li>
           ))}</ul>
         </section>
       )}
@@ -51,11 +51,11 @@ export async function ClientDashboard({ user }: { user: User }) {
           <section><h2>Sesi mendatang</h2>
             {next ? (
               <NextSession b={next}>
-                <p>{next.mode === "offline" ? "Buka detail sesi untuk melihat alamat praktik."
+                <p>{next.mode === "offline" ? (next.consent === "belum" ? "Baca dan setujui informed consent dulu supaya sesi bisa dimulai." : "Buka detail sesi untuk melihat alamat praktik.")
                   : next.consent === "belum" ? "Baca dan setujui informed consent dulu supaya ruang konseling bisa dibuka."
                   : roomTimeOpen(next) ? "Ruang konseling sudah bisa dibuka."
                   : `Ruang konseling dibuka pukul ${jam(roomTimes(next).opens)} di hari sesi.`}</p>
-                <Link className="btn light" href={`/sesi/${next.id}`}>{next.consent === "sudah" && roomTimeOpen(next) ? "Masuk ke sesi" : "Lihat detail sesi"}</Link>
+                <Link className="btn light" href={`/sesi/${next.id}`}>{roomOpen(next) ? "Masuk ke sesi" : "Lihat detail sesi"}</Link>
               </NextSession>
             ) : (
               <Empty icon="calendar" title="Anda belum punya sesi yang terkonfirmasi."><p>Pilih psikolog dan jam yang cocok untuk memulai.</p><Link className="btn" href="/psikolog">Cari psikolog</Link></Empty>

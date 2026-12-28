@@ -89,7 +89,7 @@ export type BookingItem = {
   id: string; service: string; mode: "online" | "offline"; starts_at: Date; status: string; rating: number | null; hold_until: Date | null; partner: string;
   /** Pengelompok riwayat: slug psikolog untuk klien, kode klien untuk psikolog. Dipakai di URL supaya nama klien tidak ikut di sana. */
   partner_key: string;
-  /** Status informed consent. Sesi tatap muka tidak memerlukannya. */
+  /** Status informed consent. "tidak_perlu" hanya untuk sesi tatap muka dari masa sebelum naskah tatap muka ada. */
   consent: "sudah" | "belum" | "tidak_perlu";
   /** Foto psikolog, hanya terisi untuk klien. */
   photo: string | null;
@@ -112,11 +112,14 @@ const FROM = `from bookings b join users c on c.id=b.client_id join psychologist
 
 // Versi terakhir yang meminta persetujuan ulang berlaku sejak ruang sesi dibuka, jadi terbitnya versi baru
 // tidak memutus sesi yang sedang berjalan.
-const CONSENT = `case when b.mode <> 'online' then 'tidak_perlu' when exists (
-  select 1 from consents k where k.client_id=b.client_id and k.psychologist_id=b.psychologist_id and k.service=b.service
+// Persetujuan online tidak berlaku untuk tatap muka, dan sebaliknya, karena isinya berbeda.
+const OPENS = `b.starts_at - interval '${ROOM_BEFORE_MINUTES} minutes'`;
+const CONSENT = `case when b.mode='offline' and not exists (select 1 from consent_versions v where v.offline and v.published_at <= ${OPENS}) then 'tidak_perlu'
+  when exists (
+  select 1 from consents k where k.client_id=b.client_id and k.psychologist_id=b.psychologist_id and k.service=b.service and k.mode=b.mode
     and k.version >= coalesce(
-      (select max(v.version) from consent_versions v where v.requires_reconsent and v.published_at <= b.starts_at - interval '${ROOM_BEFORE_MINUTES} minutes'),
-      (select min(v.version) from consent_versions v))
+      (select max(v.version) from consent_versions v where v.requires_reconsent and v.published_at <= ${OPENS} and (b.mode='online' or v.offline)),
+      (select min(v.version) from consent_versions v where b.mode='online' or v.offline))
 ) then 'sudah' else 'belum' end as consent`;
 
 const ITEM = `b.id, b.service, b.mode, b.starts_at, b.status, b.hold_until, e.rating, ${CONSENT}`;
@@ -208,7 +211,7 @@ export function roomTimeOpen(b: Pick<Booking, "starts_at" | "status">) {
 }
 
 /** Ruang online hanya terbuka bila waktunya tiba dan informed consent sudah disetujui klien. */
-export const roomOpen = (b: Pick<Booking, "starts_at" | "status" | "consent">) => b.consent === "sudah" && roomTimeOpen(b);
+export const roomOpen = (b: Pick<Booking, "mode" | "starts_at" | "status" | "consent">) => b.mode === "online" && b.consent === "sudah" && roomTimeOpen(b);
 
 /** Sesi terkonfirmasi yang waktunya sudah habis, tetapi belum diselesaikan psikolog. */
 export const isOverdue = (b: Pick<Booking, "starts_at" | "status">) => b.status === "terkonfirmasi" && roomTimes(b).closes.getTime() < Date.now();

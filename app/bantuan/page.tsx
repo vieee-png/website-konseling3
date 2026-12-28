@@ -15,15 +15,15 @@ export default async function Page() {
       <ol className="how">
         <li>Buat akun, lalu <Link href="/psikolog">pilih psikolog</Link> dan jam yang kosong.</li>
         <li>Pilih layanan, tulis keluhan awal, dan selesaikan pembayaran.</li>
-        <li>Untuk sesi online, buka halaman sesi lalu tekan Baca informed consent. Isi identitas, centang pernyataan, dan setujui.</li>
-        <li>Saat jadwal tiba, tekan Masuk ke ruang konseling di halaman sesi.</li>
+        <li>Buka halaman sesi, lalu tekan Baca informed consent. Isi identitas, centang pernyataan, dan setujui.</li>
+        <li>Saat jadwal tiba, tekan Masuk ke ruang konseling di halaman sesi. Untuk tatap muka, datang ke alamat yang tertulis di sana.</li>
         <li>Setelah sesi, baca ringkasan dan lihat sesi sebelumnya di Riwayat.</li>
       </ol>
       <h2>Alur untuk psikolog</h2>
       <ol className="how">
         <li>Masuk, lengkapi Profil, lalu isi Jadwal praktik.</li>
-        <li>Lihat janji di Dashboard, termasuk status informed consent setiap sesi online.</li>
-        <li>Buka sesi untuk membaca keluhan awal. Ruang konseling terbuka setelah klien menyetujui informed consent.</li>
+        <li>Lihat janji di Dashboard, termasuk status informed consent setiap sesi.</li>
+        <li>Buka sesi untuk membaca keluhan awal. Ruang konseling online terbuka, dan sesi tatap muka bisa diselesaikan, setelah klien menyetujui informed consent.</li>
         <li>Setelah sesi, tulis catatan dan ringkasan, lalu selesaikan sesi.</li>
         <li>Buka Klien untuk melihat riwayat klien yang Anda tangani.</li>
       </ol>

@@ -4,7 +4,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, requireRole, requireUser, safeNext, startSession } from "./auth";
-import { DEMO, HOLD_MINUTES, MIN_CONSENT_AGE, PAYMENT_METHODS, PRIVACY_VERSION, SERVICES, SHORT_BIO_MAX } from "./config";
+import { DEMO, HOLD_MINUTES, MIN_CONSENT_AGE, modeName, PAYMENT_METHODS, PRIVACY_VERSION, SERVICES, SHORT_BIO_MAX } from "./config";
+import type { ConsentSection } from "./consent-default";
 import { consentDocument } from "./consent";
 import { canChange, getBooking, openSlots, psychologistById, psychologistBySlug, psychologistByUser, UUID } from "./data";
 import { q } from "./db";
@@ -113,7 +114,7 @@ export async function agreeConsent(_: FormState, f: FormData): Promise<FormState
   const user = await requireRole("klien");
   const b = await getBooking(text(f, "id"), user);
   const p = { name: text(f, "full_name", 100), age: Number(f.get("age")), whatsapp: text(f, "whatsapp", 20), domicile: text(f, "domicile", 100) };
-  if (b.view !== "klien" || b.mode !== "online" || b.status !== "terkonfirmasi") return { error: "Sesi ini tidak memerlukan persetujuan. Kembali ke halaman sesi untuk melihat statusnya." };
+  if (b.view !== "klien" || b.consent === "tidak_perlu" || b.status !== "terkonfirmasi") return { error: "Sesi ini tidak memerlukan persetujuan. Kembali ke halaman sesi untuk melihat statusnya." };
   if (p.name.length < 2) return { error: "Isi nama lengkap Anda." };
   if (!Number.isInteger(p.age) || p.age < 1 || p.age > 120) return { error: "Isi usia dengan angka." };
   if (p.age < MIN_CONSENT_AGE) return { error: `Klien di bawah ${MIN_CONSENT_AGE} tahun memerlukan persetujuan orang tua atau wali. Hubungi pengelola lewat halaman Bantuan.` };
@@ -125,11 +126,11 @@ export async function agreeConsent(_: FormState, f: FormData): Promise<FormState
   if (hash !== text(f, "hash", 64)) return { error: "Isi persetujuan baru saja diperbarui, jadi persetujuan Anda belum disimpan. Muat ulang halaman ini, lalu baca isi terbarunya." };
   await q(
     `with u as (update users set domicile=$9 where id=$1 and domicile='')
-     insert into consents (client_id, psychologist_id, service, version, full_name, age, whatsapp, email, domicile, document)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) on conflict (client_id, psychologist_id, service, version) do nothing`,
-    [user.id, b.psychologist_id, b.service, doc.version, p.name, p.age, p.whatsapp, user.email, p.domicile, JSON.stringify(doc)],
+     insert into consents (client_id, psychologist_id, service, version, full_name, age, whatsapp, email, domicile, document, mode)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11) on conflict (client_id, psychologist_id, service, mode, version) do nothing`,
+    [user.id, b.psychologist_id, b.service, doc.version, p.name, p.age, p.whatsapp, user.email, p.domicile, JSON.stringify(doc), b.mode],
   );
-  await logAccess(user, "setuju", `Versi ${doc.version}`, true);
+  await logAccess(user, "setuju", `Versi ${doc.version}, ${modeName(b.mode)}`, true);
   redirect(`/sesi/${b.id}?setuju=1#akses`);
 }
 
@@ -259,6 +260,8 @@ export async function saveNotes(_: FormState, f: FormData): Promise<FormState> {
   const followUp = text(f, "follow_up", 10);
   if (followUp && !/^\d{4}-\d{2}-\d{2}$/.test(followUp)) return { error: "Tanggal lanjutan belum benar." };
   if (finish && !summary) return { error: "Isi ringkasan untuk klien sebelum menyelesaikan sesi." };
+  // Sesi online sudah dijaga oleh ruangnya. Sesi tatap muka tidak punya ruang, jadi dijaga di sini.
+  if (finish && b.status === "terkonfirmasi" && b.mode === "offline" && b.consent === "belum") return { error: "Klien belum menyetujui informed consent, jadi sesi belum bisa diselesaikan. Simpan sebagai draf dulu, atau batalkan bila sesi tidak berlangsung." };
   if (finish && !DEMO && new Date(b.starts_at).getTime() > Date.now()) return { error: "Sesi belum dimulai, jadi belum bisa diselesaikan." };
 
   await q(
@@ -430,16 +433,21 @@ export async function publishConsent(_: FormState, f: FormData): Promise<FormSta
   const user = await requireRole("admin");
   const titles = f.getAll("title").map((x) => String(x).trim().slice(0, 150));
   const bodies = f.getAll("body").map((x) => String(x).replaceAll("\r\n", "\n").trim().slice(0, 5000));
-  const sections = titles.map((title, i) => ({ title, body: bodies[i] ?? "" }));
+  const modes = f.getAll("mode").map(String);
+  const sections: ConsentSection[] = titles.map((title, i) => {
+    const mode = modes[i];
+    return { title, body: bodies[i] ?? "", ...(mode === "online" || mode === "offline" ? { mode } : {}) };
+  });
   const note = text(f, "change_note", 300);
   const by = text(f, "reviewed_by", 150);
   if (!sections.length || sections.length > 40 || sections.some((s) => !s.title || !s.body)) return { error: "Isi judul dan isi setiap bagian." };
+  if (["online", "offline"].some((m) => !sections.some((s) => !s.mode || s.mode === m))) return { error: "Sisakan paling sedikit satu bagian untuk sesi online dan satu untuk tatap muka." };
   if (!note) return { error: "Tuliskan apa yang berubah." };
   if (by && bodies.some((b) => b.includes("[ISI:"))) return { error: "Masih ada bagian [ISI: ...] yang kosong. Lengkapi dulu sebelum mencatat pengesahan." };
   try {
     const [v] = await q<{ version: number }>(
-      `insert into consent_versions (version, sections, change_note, requires_reconsent, reviewed_by, reviewed_at)
-       select coalesce(max(version),0)+1, $1::jsonb, $2::text, $3::boolean, $4::text, case when $4::text<>'' then now() end from consent_versions returning version`,
+      `insert into consent_versions (version, sections, change_note, requires_reconsent, reviewed_by, reviewed_at, offline)
+       select coalesce(max(version),0)+1, $1::jsonb, $2::text, $3::boolean, $4::text, case when $4::text<>'' then now() end, true from consent_versions returning version`,
       [JSON.stringify(sections), note, f.get("requires_reconsent") === "on", by],
     );
     await logAccess(user, "terbit_versi", `Versi ${v.version}`, true);

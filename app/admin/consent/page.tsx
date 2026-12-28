@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/consent">
   return (
     <div className="page mid">
       <div className="split"><h1>Informed consent</h1><Link className="btn" href="/admin/consent/baru">Buat versi baru</Link></div>
-      <p className="lead">Versi yang sudah terbit tidak bisa diubah, supaya catatan persetujuan lama tetap utuh.</p>
+      <p className="lead">Versi yang sudah terbit tidak bisa diubah, supaya catatan persetujuan lama tetap utuh. Satu versi memuat naskah online dan tatap muka, dan klien hanya membaca bagian yang sesuai dengan sesinya.</p>
       {terbit && <p className="notice good" role="status">Versi {now.version} sudah terbit.</p>}
       {!now.reviewed_by && (
         <section className="todo"><h2>Versi {now.version} belum disahkan</h2>
@@ -33,7 +33,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/consent">
             <dt>Persetujuan ulang</dt><dd>{v.requires_reconsent ? "Diminta sebelum sesi berikutnya" : "Tidak diminta"}</dd>
             <dt>Pengesahan</dt><dd>{v.reviewed_by ? `${v.reviewed_by}, dicatat ${tanggal(v.reviewed_at!)}` : "Belum disahkan"}</dd>
           </dl>
-          <ConsentSections sections={v.sections} />
+          <ConsentSections sections={v.sections} tags={v.offline} />
+          {!v.offline && <p className="muted">Versi ini hanya untuk sesi online.</p>}
         </details>
       ))}
     </div>

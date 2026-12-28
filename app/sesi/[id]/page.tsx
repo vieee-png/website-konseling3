@@ -67,6 +67,22 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
   const info = explain(b);
   const fresh = baru && active && !psy;
 
+  // Dipakai di kartu sesi online dan tatap muka.
+  const approval = (
+    <>
+      {setuju && !unsigned && <p className="notice good" role="status">Persetujuan Anda sudah tersimpan.</p>}
+      {unsigned ? (
+        <div className="notice stack"><p><strong>{consent ? "Isi informed consent sudah diperbarui." : "Informed consent belum disetujui."}</strong> {psy
+          ? `${online ? "Ruang konseling terkunci sampai klien menyetujuinya." : "Mulai sesi setelah klien menyetujuinya. Klien bisa melakukannya lewat HP di tempat praktik."} Halaman ini memeriksa ulang sendiri.`
+          : `${online ? "Ruang konseling terbuka" : "Sesi bisa dimulai"} setelah Anda membaca dan menyetujuinya. Bila ada yang belum jelas, tanyakan dulu lewat chat di halaman ini.`}</p>
+          {!psy && <div><Link className="btn accent" href={`/sesi/${id}/persetujuan`}>Baca informed consent</Link></div>}</div>
+      ) : consent && (
+        <p className="notice good"><strong>Informed consent disetujui</strong> pada {tanggal(consent.agreed_at)}, {jam(consent.agreed_at)} (versi {consent.version}).{!psy && <> <Link href={`/persetujuan/${consent.id}`}>Baca kembali</Link></>}</p>
+      )}
+      {psy && unsigned && <AutoRefresh />}
+    </>
+  );
+
   return (
     <div className="page">
       {fresh && <Steps now={4} />}
@@ -81,7 +97,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
             <dt>Waktu</dt><dd>{tanggal(b.starts_at)}, {jam(b.starts_at)}</dd>
             <dt>Tempat</dt><dd>{online ? "Video call di halaman ini" : b.psy_address || "Ditanyakan lewat chat"}</dd>
           </dl>
-          {online && unsigned ? <><p>Satu langkah lagi: baca dan setujui informed consent sebelum sesi.</p><Link className="btn accent" href={`/sesi/${id}/persetujuan`}>Baca informed consent</Link></>
+          {unsigned ? <><p>Satu langkah lagi: baca dan setujui informed consent sebelum sesi.</p><Link className="btn accent" href={`/sesi/${id}/persetujuan`}>Baca informed consent</Link></>
             : <a className="btn" href="#akses">{online ? "Lihat cara masuk sesi" : "Lihat petunjuk datang"}</a>}
         </section>
       )}
@@ -115,14 +131,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
         <section className="card access" aria-labelledby="akses">
           <ServiceArt id="online" />
           <h2 id="akses">Cara masuk ke sesi online</h2>
-          {setuju && !unsigned && <p className="notice good" role="status">Persetujuan Anda sudah tersimpan.</p>}
-          {unsigned ? (
-            <div className="notice stack"><p><strong>{consent ? "Isi informed consent sudah diperbarui." : "Informed consent belum disetujui."}</strong> {psy ? "Ruang konseling terkunci sampai klien menyetujuinya. Halaman ini memeriksa ulang sendiri." : "Ruang konseling terbuka setelah Anda membaca dan menyetujuinya. Bila ada yang belum jelas, tanyakan dulu lewat chat di halaman ini."}</p>
-              {!psy && <div><Link className="btn accent" href={`/sesi/${id}/persetujuan`}>Baca informed consent</Link></div>}</div>
-          ) : consent && (
-            <p className="notice good"><strong>Informed consent disetujui</strong> pada {tanggal(consent.agreed_at)}, {jam(consent.agreed_at)} (versi {consent.version}).{!psy && <> <Link href={`/persetujuan/${consent.id}`}>Baca kembali</Link></>}</p>
-          )}
-          {psy && unsigned && <AutoRefresh />}
+          {approval}
           <dl className="facts">
             <dt>Ruang dibuka</dt><dd><strong>{tanggal(opens)}, {jam(opens)}</strong></dd>
             <dt>Sesi dimulai</dt><dd>{jam(b.starts_at)}, selama {SESSION_MINUTES} menit</dd>
@@ -142,6 +151,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
         <section className="card access" aria-labelledby="akses">
           <ServiceArt id="tatapmuka" />
           <h2 id="akses">Pertemuan tatap muka</h2>
+          {approval}
           <dl className="facts">
             <dt>Waktu</dt><dd><strong>{tanggal(b.starts_at)}, {jam(b.starts_at)}</strong>, selama {SESSION_MINUTES} menit</dd>
             <dt>Lokasi</dt><dd><strong>{b.psy_address || "Alamat belum diisi. Tanyakan lewat chat."}</strong></dd>

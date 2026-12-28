@@ -14,7 +14,7 @@ export default async function Page() {
       <p><Link href="/admin/consent">Kembali ke daftar versi</Link></p>
       <h1>Buat versi {v.version + 1}</h1>
       <p className="lead">Isian dimulai dari versi {v.version}. Ganti setiap [ISI: ...] dengan ketentuan yang sudah ditetapkan. Awali baris dengan tanda hubung untuk membuat daftar.</p>
-      <p className="notice">Rincian psikolog, durasi, biaya, dan batas ubah jadwal ditambahkan otomatis di atas isi ini.</p>
+      <p className="notice">Rincian psikolog, tempat, durasi, biaya, dan batas ubah jadwal ditambahkan otomatis di atas isi ini. Pilihan Dipakai untuk menentukan bagian mana yang dibaca klien online dan klien tatap muka.</p>
       <ConsentVersionForm sections={v.sections} />
     </div>
   );

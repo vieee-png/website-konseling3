@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConsentText } from "@/components/consent";
 import { requireUser } from "@/lib/auth";
-import { serviceName } from "@/lib/config";
-import { consentRecord } from "@/lib/consent";
+import { consentFor, consentRecord } from "@/lib/consent";
 import { jam, tanggal } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Catatan persetujuan" };
@@ -16,7 +15,7 @@ export default async function Page({ params }: PageProps<"/persetujuan/[id]">) {
     <div className="page mid">
       <p>{admin ? <Link href="/admin/persetujuan">Kembali ke catatan persetujuan</Link> : <Link href="/persetujuan">Semua persetujuan saya</Link>}</p>
       <h1>Catatan persetujuan</h1>
-      <p className="notice good"><strong>Disetujui {tanggal(c.agreed_at)}, {jam(c.agreed_at)}.</strong> Versi {c.version}, untuk {serviceName(c.service).toLowerCase()} online dengan {c.psychologist}.</p>
+      <p className="notice good"><strong>Disetujui {tanggal(c.agreed_at)}, {jam(c.agreed_at)}.</strong> Versi {c.version}, untuk {consentFor(c)} dengan {c.psychologist}.</p>
       <section className="card stack"><h2>Identitas klien</h2>
         <dl className="facts">
           <dt>Nama lengkap</dt><dd>{c.full_name}</dd>

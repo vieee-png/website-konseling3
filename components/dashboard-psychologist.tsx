@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { User } from "@/lib/auth";
-import { availability, isOverdue, handledClients, listBookings, psychologistByUser, roomTimeOpen, roomTimes } from "@/lib/data";
+import { availability, isOverdue, handledClients, listBookings, psychologistByUser, roomOpen, roomTimeOpen, roomTimes } from "@/lib/data";
 import { hariKeDepan, hitungHari, isoDate, jam, tanggalPendek, WEEKDAYS } from "@/lib/format";
 import { BookingRow, NextSession } from "./booking-row";
 import { Icon } from "./icons";
@@ -55,11 +55,11 @@ export async function PsychologistDashboard({ user }: { user: User }) {
           <section><h2>Sesi mendatang</h2>
             {next ? (
               <NextSession b={next}>
-                <p>{next.mode === "offline" ? "Klien akan datang ke tempat praktik Anda."
+                <p>{next.mode === "offline" ? (next.consent === "belum" ? "Klien akan datang ke tempat praktik Anda. Mulai sesi setelah klien menyetujui informed consent." : "Klien akan datang ke tempat praktik Anda.")
                   : next.consent === "belum" ? "Ruang konseling terkunci sampai klien menyetujui informed consent."
                   : roomTimeOpen(next) ? "Ruang konseling sudah bisa dibuka."
                   : `Ruang konseling dibuka pukul ${jam(roomTimes(next).opens)} di hari sesi.`}</p>
-                <Link className="btn light" href={`/sesi/${next.id}`}>{next.consent === "sudah" && roomTimeOpen(next) ? "Masuk ke sesi" : "Buka sesi"}</Link>
+                <Link className="btn light" href={`/sesi/${next.id}`}>{roomOpen(next) ? "Masuk ke sesi" : "Buka sesi"}</Link>
               </NextSession>
             ) : <Empty icon="calendar" title="Belum ada sesi yang dipesan."><p>{hours.length ? "Sesi baru muncul di sini setelah klien membayar." : "Isi jadwal praktik dulu supaya klien bisa memesan."}</p></Empty>}
             {later.length > 0 && <ul className="bookings">{later.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Buka sesi" />)}</ul>}

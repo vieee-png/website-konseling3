@@ -40,8 +40,8 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 
 1. Membuat akun, lalu memilih psikolog dan jam yang kosong.
 2. Memilih layanan, menulis keluhan awal, dan membayar (simulasi dalam mode demo).
-3. Untuk sesi online, membaca informed consent, mengisi identitas, mencentang pernyataan, lalu menekan "Saya telah membaca dan menyetujui".
-4. Masuk ke ruang konseling saat jadwal tiba.
+3. Di halaman sesi, membaca informed consent, mengisi identitas, mencentang pernyataan, lalu menekan "Saya telah membaca dan menyetujui".
+4. Masuk ke ruang konseling saat jadwal tiba, atau datang ke tempat praktik untuk sesi tatap muka.
 5. Membaca ringkasan, menilai sesi, dan melihat Riwayat per psikolog.
 
 **Psikolog**
@@ -61,14 +61,16 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 | Janji | `bookings`, `payments` | psikolog, layanan, cara bertemu, waktu, keluhan awal, status, pembayaran |
 | Sesi | `messages`, `session_notes`, `evaluations`, `signals` | chat, catatan pribadi psikolog, ringkasan, penilaian, data penyambung video. Gambar dan suara tidak disimpan |
 | Riwayat | tidak ada tabel sendiri | dibaca dari janji dan sesi, sesuai hak akses |
-| Informed consent | `consent_versions`, `consents` | isi setiap versi, identitas klien, psikolog, layanan, waktu, versi, dan salinan isi yang disetujui |
+| Informed consent | `consent_versions`, `consents` | isi setiap versi, identitas klien, psikolog, layanan, cara bertemu, waktu, versi, dan salinan isi yang disetujui |
 | Catatan akses | `access_logs` | pelaku, tindakan, dan waktu, tanpa isi konseling |
 | Konfigurasi | `settings` | kontak, penanggung jawab, batas ubah jadwal |
 
 ## Informed consent
 
-- Wajib untuk sesi online. Server menolak ruang konseling untuk kedua pihak sebelum klien menyetujui, jadi aturan ini tidak bisa dilewati dari browser.
-- Satu persetujuan berlaku untuk psikolog dan layanan yang sama. Psikolog atau layanan lain memerlukan persetujuan sendiri.
+- Wajib untuk sesi online dan tatap muka. Server menolak ruang konseling online sebelum klien menyetujui, dan menolak penyelesaian sesi tatap muka yang belum disetujui. Website tidak bisa mencegah pertemuan fisiknya, jadi psikolog perlu melihat statusnya sebelum mulai.
+- Satu persetujuan berlaku untuk psikolog, layanan, dan cara bertemu yang sama. Persetujuan online tidak berlaku untuk tatap muka, dan sebaliknya.
+- Satu versi memuat kedua naskah. Admin menandai bagian yang khusus online atau khusus tatap muka, dan klien hanya membaca yang sesuai.
+- Database lama otomatis mendapat versi baru dengan naskah tatap muka saat server mulai. Persetujuan online yang sudah ada tetap berlaku. Sesi tatap muka yang waktunya sudah lewat sebelum itu tidak memerlukan persetujuan.
 - Versi yang sudah terbit tidak bisa diubah. Saat menerbitkan versi baru, admin memilih apakah klien perlu menyetujui ulang. Versi yang terbit saat sesi berlangsung baru berlaku untuk sesi berikutnya.
 - Klien di bawah `MIN_CONSENT_AGE` tahun (`lib/config.ts`) tidak bisa menyetujui sendiri. Batas ini perlu dipastikan oleh pengelola.
 - Naskah awal adalah contoh. **Isinya harus ditinjau dan disahkan psikolog penanggung jawab** sebelum dipakai. Bagian `[ISI: ...]` sengaja dibiarkan kosong, dan website menandainya. Website ini tidak menyatakan sudah memenuhi semua ketentuan hukum atau etika profesi.

@@ -17,7 +17,7 @@ export default async function Page() {
         <li><strong>Janji:</strong> psikolog, layanan, jadwal, keluhan awal, status, dan catatan pembayaran.</li>
         <li><strong>Sesi:</strong> chat, catatan psikolog, ringkasan, dan penilaian. Gambar dan suara tidak disimpan.</li>
         <li><strong>Riwayat:</strong> disusun dari data janji dan sesi, tanpa salinan terpisah.</li>
-        <li><strong>Informed consent:</strong> nama lengkap, usia, nomor WhatsApp, email, domisili, psikolog, layanan, waktu, versi, dan isi yang Anda setujui.</li>
+        <li><strong>Informed consent:</strong> nama lengkap, usia, nomor WhatsApp, email, domisili, psikolog, layanan, cara bertemu, waktu, versi, dan isi yang Anda setujui.</li>
         <li><strong>Catatan akses:</strong> siapa membuka atau mengubah data penting, dan kapan.</li>
       </ul>
       <p>Data tentang kesehatan termasuk data pribadi yang bersifat spesifik menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>

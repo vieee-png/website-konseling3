@@ -1,7 +1,7 @@
 import type { Query } from "./db";
 import { randomBytes } from "node:crypto";
 import { DEMO } from "./config";
-import { DEFAULT_CONSENT, NAME_SHOWN } from "./consent-default";
+import { BOTH_MODES, DEFAULT_CONSENT, NAME_SHOWN, withOffline, type ConsentSection } from "./consent-default";
 import { hashPassword } from "./password";
 
 // Profil contoh. Orang-orang ini fiktif dan ditandai "Profil contoh" di website.
@@ -70,19 +70,30 @@ export async function seed(q: Query) {
   }
   // Naskah contoh menjadi versi 1. Versi berikutnya diterbitkan admin.
   await q(
-    `insert into consent_versions (version, sections, change_note) select 1, $1::jsonb, 'Naskah contoh awal'
+    `insert into consent_versions (version, sections, change_note, offline) select 1, $1::jsonb, 'Naskah contoh awal', true
      where not exists (select 1 from consent_versions) on conflict do nothing`,
     [JSON.stringify(DEFAULT_CONSENT)],
   );
   // Psikolog sekarang melihat nama klien. Versi terakhir yang masih menjanjikan sebaliknya diganti versi baru
   // yang perlu disetujui ulang. Versi lama dan persetujuannya tidak diubah.
   await q(
-    `insert into consent_versions (version, sections, change_note)
-     select v.version + 1, replace(replace(replace(v.sections::text, $1, $2), $3, $4), $5, $6)::jsonb, 'Psikolog sekarang melihat nama klien'
+    `insert into consent_versions (version, sections, change_note, offline)
+     select v.version + 1, replace(replace(replace(v.sections::text, $1, $2), $3, $4), $5, $6)::jsonb, 'Psikolog sekarang melihat nama klien', v.offline
      from consent_versions v where v.version=(select max(version) from consent_versions) and position($1 in v.sections::text) > 0
      on conflict do nothing`,
     NAME_SHOWN.flat(),
   );
+  // Naskah yang hanya untuk sesi online dilengkapi naskah tatap muka. Maknanya untuk sesi online tidak berubah,
+  // jadi persetujuan online yang sudah ada tetap berlaku.
+  const [latest] = await q<{ version: number; sections: ConsentSection[]; offline: boolean }>("select version, sections, offline from consent_versions order by version desc limit 1");
+  if (!latest.offline) {
+    const sections = withOffline(latest.sections).map((s) => ({ ...s, body: BOTH_MODES.reduce((t, [a, b]) => t.replaceAll(a, b), s.body) }));
+    await q(
+      `insert into consent_versions (version, sections, change_note, requires_reconsent, offline)
+       values ($1, $2::jsonb, 'Ditambah naskah untuk sesi tatap muka', false, true) on conflict do nothing`,
+      [latest.version + 1, JSON.stringify(sections)],
+    );
+  }
   if (!DEMO) return;
 
   const [seeded] = await q("select 1 from psychologists limit 1");

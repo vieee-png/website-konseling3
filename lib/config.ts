@@ -33,6 +33,8 @@ export const SESSION_MINUTES = 60;
 // Ruang online dibuka sekian menit sebelum jadwal, dan ditutup sekian menit setelah sesi berakhir.
 export const ROOM_BEFORE_MINUTES = 15;
 export const ROOM_AFTER_MINUTES = 30;
+export const modeName = (mode: string) => (mode === "online" ? "online" : "tatap muka");
+
 // Klien di bawah usia ini tidak bisa menyetujui sendiri, karena memerlukan persetujuan orang tua atau wali.
 export const MIN_CONSENT_AGE = 18;
 // Klien bisa mengubah atau membatalkan sesi sendiri sampai sekian jam sebelum jadwal. Nilai awal, bisa diganti admin.

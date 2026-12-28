@@ -20,7 +20,7 @@ export default async function Page() {
       <p>Jam yang Anda pilih ditahan {HOLD_MINUTES} menit sampai pembayaran selesai. Satu sesi berlangsung {SESSION_MINUTES} menit. Anda bisa mengubah atau membatalkan sendiri sampai {s.change_hours} jam sebelum sesi. Pembayaran sesi yang dibatalkan dalam batas itu masuk daftar pengembalian dana.</p>
       <p>Ketentuan keterlambatan dan ketidakhadiran: <mark>Belum diisi pengelola</mark></p>
       <h2>Informed consent</h2>
-      <p>Sebelum sesi online, Anda perlu membaca dan menyetujui informed consent. Persetujuan ulang diminta bila isinya berubah dan perubahannya memerlukan itu.</p>
+      <p>Sebelum sesi online atau tatap muka, Anda perlu membaca dan menyetujui informed consent. Keduanya dicatat terpisah karena isinya berbeda. Persetujuan ulang diminta bila isinya berubah dan perubahannya memerlukan itu.</p>
       <h2>Selama sesi</h2>
       <p>Hormati psikolog dan klien. Jangan merekam atau menyebarkan isi sesi tanpa persetujuan khusus dari kedua pihak.</p>
       <h2>Pertanyaan</h2>

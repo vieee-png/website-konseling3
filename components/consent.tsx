@@ -1,3 +1,4 @@
+import { modeName } from "@/lib/config";
 import type { ConsentDocument } from "@/lib/consent";
 import type { ConsentSection } from "@/lib/consent-default";
 import type { BookingItem } from "@/lib/data";
@@ -22,8 +23,9 @@ function Body({ text }: { text: string }) {
   );
 }
 
-export const ConsentSections = ({ sections }: { sections: ConsentSection[] }) => (
-  <ol className="consent-doc">{sections.map((s, i) => <li key={i}><h3>{s.title}</h3><Body text={s.body} /></li>)}</ol>
+/** Daftar bagian. Di halaman admin, bagian yang khusus satu cara bertemu ikut diberi keterangan. */
+export const ConsentSections = ({ sections, tags }: { sections: ConsentSection[]; tags?: boolean }) => (
+  <ol className="consent-doc">{sections.map((s, i) => <li key={i}><h3>{s.title}</h3>{tags && s.mode && <p className="muted">Khusus sesi {modeName(s.mode)}</p>}<Body text={s.body} /></li>)}</ol>
 );
 
 export const ReviewNotice = ({ by }: { by: string }) =>
@@ -41,7 +43,7 @@ export function ConsentText({ doc }: { doc: ConsentDocument }) {
   );
 }
 
-/** Status persetujuan untuk sesi online. Tidak memuat identitas klien, jadi aman dipakai di sisi psikolog. */
+/** Status persetujuan untuk satu sesi. Tidak memuat identitas klien, jadi aman dipakai di sisi psikolog. */
 export function ConsentStatus({ b }: { b: Pick<BookingItem, "consent"> }) {
   if (b.consent === "tidak_perlu") return null;
   return b.consent === "sudah"
