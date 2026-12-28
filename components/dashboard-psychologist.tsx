@@ -6,7 +6,7 @@ import { BookingRow, NextSession } from "./booking-row";
 import { Icon } from "./icons";
 import { Avatar, Empty, Rating } from "./ui";
 
-/** Hanya memakai kode klien dari listBookings. Jangan menambah nama atau kontak klien di sini. */
+/** Memakai nama klien dari listBookings. Jangan menambah email atau nomor klien di sini. */
 export async function PsychologistDashboard({ user }: { user: User }) {
   const [p, all] = await Promise.all([psychologistByUser(user.id), listBookings(user)]);
   const hours = await availability(p.id);
@@ -50,26 +50,26 @@ export async function PsychologistDashboard({ user }: { user: User }) {
       <div className="dash">
         <div className="dash-main">
           {overdue.length > 0 && <section><h2>Perlu diselesaikan</h2>
-            <ul className="bookings">{overdue.map((b) => <BookingRow key={b.id} b={b} anonymous main href={`/sesi/${b.id}#catatan`} label="Tulis ringkasan" note="Waktu sesi sudah lewat. Klien menunggu ringkasan dari Anda." />)}</ul></section>}
+            <ul className="bookings">{overdue.map((b) => <BookingRow key={b.id} b={b} main href={`/sesi/${b.id}#catatan`} label="Tulis ringkasan" note="Waktu sesi sudah lewat. Klien menunggu ringkasan dari Anda." />)}</ul></section>}
 
           <section><h2>Sesi mendatang</h2>
             {next ? (
-              <NextSession b={next} anonymous>
-                <p>{next.mode === "offline" ? `Klien datang ke tempat praktik dan menyebutkan kode ${next.partner}.`
+              <NextSession b={next}>
+                <p>{next.mode === "offline" ? "Klien akan datang ke tempat praktik Anda."
                   : next.consent === "belum" ? "Ruang konseling terkunci sampai klien menyetujui informed consent."
                   : roomTimeOpen(next) ? "Ruang konseling sudah bisa dibuka."
                   : `Ruang konseling dibuka pukul ${jam(roomTimes(next).opens)} di hari sesi.`}</p>
                 <Link className="btn light" href={`/sesi/${next.id}`}>{next.consent === "sudah" && roomTimeOpen(next) ? "Masuk ke sesi" : "Buka sesi"}</Link>
               </NextSession>
             ) : <Empty icon="calendar" title="Belum ada sesi yang dipesan."><p>{hours.length ? "Sesi baru muncul di sini setelah klien membayar." : "Isi jadwal praktik dulu supaya klien bisa memesan."}</p></Empty>}
-            {later.length > 0 && <ul className="bookings">{later.map((b) => <BookingRow key={b.id} b={b} anonymous href={`/sesi/${b.id}`} label="Buka sesi" />)}</ul>}
+            {later.length > 0 && <ul className="bookings">{later.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Buka sesi" />)}</ul>}
           </section>
 
           {unpaid.length > 0 && <section><h2>Belum dibayar klien</h2>
-            <ul className="bookings">{unpaid.map((b) => <BookingRow key={b.id} b={b} anonymous href={`/sesi/${b.id}`} label="Lihat detail" note="Jam ini ditahan sementara dan belum pasti." />)}</ul></section>}
+            <ul className="bookings">{unpaid.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Lihat detail" note="Jam ini ditahan sementara dan belum pasti." />)}</ul></section>}
 
           <section><div className="split"><h2>Riwayat terbaru</h2>{clients.length > 0 && <Link href="/klien">Riwayat per klien</Link>}</div>
-            {past.length ? <ul className="bookings">{past.slice(0, 5).map((b) => <BookingRow key={b.id} b={b} anonymous href={`/sesi/${b.id}`} label={b.status === "selesai" ? "Lihat catatan" : "Lihat detail"} />)}</ul>
+            {past.length ? <ul className="bookings">{past.slice(0, 5).map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label={b.status === "selesai" ? "Lihat catatan" : "Lihat detail"} />)}</ul>
               : <p className="muted">Sesi yang selesai atau dibatalkan akan muncul di sini.</p>}
           </section>
         </div>
@@ -89,7 +89,7 @@ export async function PsychologistDashboard({ user }: { user: User }) {
             <p><Link href="/profil">Ubah foto dan deskripsi</Link></p>
             <p className="muted">Nama, gelar, izin praktik, layanan, dan tarif diubah oleh admin.</p></section>
           <section className="card stack"><span className="badge"><Icon name="shield" /></span><h2>Privasi klien</h2>
-            <p className="muted">Klien tampil dengan kode yang sama di setiap sesi. Jangan meminta nama atau kontak lewat chat.</p></section>
+            <p className="muted">Anda melihat nama klien yang Anda tangani. Email dan nomor WhatsApp tidak ditampilkan, jadi hubungi klien lewat chat sesi.</p></section>
         </aside>
       </div>
     </div>

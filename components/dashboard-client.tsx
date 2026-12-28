@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { User } from "@/lib/auth";
-import { isOverdue, listBookings, msUntil, ownClientCode, roomTimeOpen, roomTimes } from "@/lib/data";
+import { isOverdue, listBookings, msUntil, roomTimeOpen, roomTimes } from "@/lib/data";
 import { SERVICES, serviceName } from "@/lib/config";
 import { jam } from "@/lib/format";
 import { BookingRow, NextSession } from "./booking-row";
@@ -10,7 +10,7 @@ import { ServiceArt } from "./service-art";
 import { Empty } from "./ui";
 
 export async function ClientDashboard({ user }: { user: User }) {
-  const [all, code] = await Promise.all([listBookings(user), ownClientCode(user)]);
+  const all = await listBookings(user);
   const unpaid = all.filter((b) => b.status === "menunggu");
   const confirmed = all.filter((b) => b.status === "terkonfirmasi" && !isOverdue(b));
   const waiting = all.filter(isOverdue);
@@ -22,7 +22,7 @@ export async function ClientDashboard({ user }: { user: User }) {
   return (
     <div className="page">
       <header className="greet">
-        <div><p className="pill"><Icon name="shield" />Dikenal psikolog sebagai Klien {code}</p><h1>Halo, {user.name}</h1>
+        <div><p className="pill"><Icon name="shield" />Kontak Anda tidak ditampilkan ke psikolog</p><h1>Halo, {user.name}</h1>
           <p>{next ? "Sesi Anda berikutnya sudah siap di bawah ini." : "Kapan pun Anda siap, pilih psikolog dan jam yang nyaman."}</p>
           <Link className="btn accent" href="/psikolog"><Icon name="calendar" />Buat janji baru</Link></div>
         <ServiceArt id="individu" />
@@ -51,7 +51,7 @@ export async function ClientDashboard({ user }: { user: User }) {
           <section><h2>Sesi mendatang</h2>
             {next ? (
               <NextSession b={next}>
-                <p>{next.mode === "offline" ? "Buka detail sesi untuk melihat alamat praktik dan kode yang disebutkan saat datang."
+                <p>{next.mode === "offline" ? "Buka detail sesi untuk melihat alamat praktik."
                   : next.consent === "belum" ? "Baca dan setujui informed consent dulu supaya ruang konseling bisa dibuka."
                   : roomTimeOpen(next) ? "Ruang konseling sudah bisa dibuka."
                   : `Ruang konseling dibuka pukul ${jam(roomTimes(next).opens)} di hari sesi.`}</p>
@@ -77,11 +77,11 @@ export async function ClientDashboard({ user }: { user: User }) {
             <ul className="quick-services">{SERVICES.map((s) => <li key={s.id}><Link href={`/psikolog?layanan=${s.id}`}><ServiceArt id={s.id} /><span>{s.name.replace("Konseling ", "").replace(/^./, (c) => c.toUpperCase())}</span><Icon name="arrow" /></Link></li>)}</ul></section>
           {unrated.length > 0 && (
             <section className="card stack"><h2>Beri penilaian</h2>
-              <p className="muted">Nilai Anda membantu klien lain memilih. Nama Anda tidak ditampilkan.</p>
+              <p className="muted">Nilai Anda membantu klien lain memilih. Nama Anda tidak tampil di profil publik.</p>
               <ul className="links">{unrated.slice(0, 3).map((b) => <li key={b.id}><Link href={`/sesi/${b.id}#nilai`}>Nilai sesi dengan {b.partner}<Icon name="arrow" /></Link></li>)}</ul></section>
           )}
           <section className="card stack"><span className="badge"><Icon name="shield" /></span><h2>Identitas Anda</h2>
-            <p>Psikolog mengenal Anda sebagai <strong>Klien {code}</strong>, bukan nama, email, atau nomor telepon.</p>
+            <p>Psikolog Anda melihat nama akun Anda, bukan email atau nomor WhatsApp.</p>
             <p><Link href="/persetujuan">Persetujuan yang pernah Anda berikan</Link></p>
             <p><Link href="/privasi">Cara kami menjaga privasi</Link></p></section>
         </aside>

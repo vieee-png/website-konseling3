@@ -1,7 +1,7 @@
 import type { Query } from "./db";
 import { randomBytes } from "node:crypto";
 import { DEMO } from "./config";
-import { DEFAULT_CONSENT } from "./consent-default";
+import { DEFAULT_CONSENT, NAME_SHOWN } from "./consent-default";
 import { hashPassword } from "./password";
 
 // Profil contoh. Orang-orang ini fiktif dan ditandai "Profil contoh" di website.
@@ -73,6 +73,15 @@ export async function seed(q: Query) {
     `insert into consent_versions (version, sections, change_note) select 1, $1::jsonb, 'Naskah contoh awal'
      where not exists (select 1 from consent_versions) on conflict do nothing`,
     [JSON.stringify(DEFAULT_CONSENT)],
+  );
+  // Psikolog sekarang melihat nama klien. Versi terakhir yang masih menjanjikan sebaliknya diganti versi baru
+  // yang perlu disetujui ulang. Versi lama dan persetujuannya tidak diubah.
+  await q(
+    `insert into consent_versions (version, sections, change_note)
+     select v.version + 1, replace(replace(replace(v.sections::text, $1, $2), $3, $4), $5, $6)::jsonb, 'Psikolog sekarang melihat nama klien'
+     from consent_versions v where v.version=(select max(version) from consent_versions) and position($1 in v.sections::text) > 0
+     on conflict do nothing`,
+    NAME_SHOWN.flat(),
   );
   if (!DEMO) return;
 

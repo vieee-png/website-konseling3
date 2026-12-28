@@ -4,14 +4,14 @@ import { Icon } from "@/components/icons";
 import { ServiceArt } from "@/components/service-art";
 import { ShadeTree } from "@/components/shade-tree";
 import { Avatar, Heading, License, modeList, PsychologistCard, Rating } from "@/components/ui";
-import { CHANGE_HOURS, HOLD_MINUTES, SERVICES, SESSION_MINUTES } from "@/lib/config";
+import { HOLD_MINUTES, SERVICES, SESSION_MINUTES } from "@/lib/config";
 import { listPsychologists, openSlots, type Day, type Psychologist } from "@/lib/data";
 import { rupiah, tanggal } from "@/lib/format";
 
 const FAQ = [
-  ["Apakah psikolog tahu nama saya?", "Tidak dari website ini. Psikolog melihat kode klien, bukan nama, email, atau nomor telepon. Wajah dan suara Anda tetap bisa dikenali saat bertemu, dan pengelola masih menyimpan data akun untuk menjalankan layanan."],
+  ["Apakah psikolog tahu nama saya?", "Ya. Psikolog yang Anda pesan melihat nama akun Anda, tetapi tidak melihat email atau nomor WhatsApp. Psikolog lain tidak bisa membuka data Anda, dan pengelola menyimpan data akun untuk menjalankan layanan."],
   ["Bagaimana sesi online berlangsung?", "Lewat video call di halaman sesi, tanpa aplikasi tambahan. Anda bisa masuk dengan kamera mati, dan website tidak merekam sesi."],
-  ["Bisakah jadwal diubah atau dibatalkan?", `Bisa, sendiri lewat halaman sesi, sampai ${CHANGE_HOURS} jam sebelum jadwal. Setelah itu, tulis di chat supaya psikolog bisa membantu.`],
+  ["Bisakah jadwal diubah atau dibatalkan?", `Bisa, sendiri lewat halaman sesi, sampai batas waktu yang tertulis di sana. Setelah itu, tulis di chat supaya psikolog bisa membantu.`],
   ["Kapan pesanan saya terkonfirmasi?", `Setelah pembayaran berhasil. Jam pilihan Anda ditahan ${HOLD_MINUTES} menit selama menunggu pembayaran.`],
   ["Saya belum tahu butuh konseling apa.", "Pilih yang paling dekat dengan situasi Anda. Psikolog bisa membantu mengarahkan lagi di sesi pertama."],
 ];
@@ -46,7 +46,7 @@ export default async function Home() {
     <div className="home">
       <section className="hero">
         <div className="hero-text">
-          <p className="pill"><Icon name="shield" />Psikolog melihat kode, bukan nama Anda</p>
+          <p className="pill"><Icon name="shield" />Hanya psikolog Anda yang membaca cerita Anda</p>
           <h1>Temukan psikolog yang cocok untuk cerita Anda</h1>
           <p>Lihat keahlian dan izin praktiknya, pilih jam yang kosong, lalu bicara lewat video call atau tatap muka.</p>
           <form action="/psikolog" className="finder">
@@ -103,12 +103,12 @@ export default async function Home() {
       <section className="band">
         <Heading icon="shield" label="Rasa aman" title="Dirancang supaya Anda leluasa bercerita" />
         <ul className="bento">
-          <li className="wide"><div><strong>Nama Anda tidak ditampilkan ke psikolog</strong><p>Psikolog mengenali Anda lewat kode yang sama di setiap sesi.</p></div>
-            <div className="swap" aria-hidden="true"><span>Nama, email, telepon</span><Icon name="arrow" /><span className="on"><Icon name="person" />Klien 7F3A92B1</span></div></li>
+          <li className="wide"><div><strong>Kontak Anda tidak ditampilkan ke psikolog</strong><p>Psikolog yang Anda pesan melihat nama Anda, bukan email atau nomor WhatsApp.</p></div>
+            <div className="swap" aria-hidden="true"><span>Nama, email, WhatsApp</span><Icon name="arrow" /><span className="on"><Icon name="person" />Hanya nama</span></div></li>
           <li><span className="badge"><Icon name="video" /></span><strong>Video call di website</strong><p>Tidak direkam website, dan bisa masuk dengan kamera mati.</p></li>
           <li><span className="badge"><Icon name="chat" /></span><strong>Chat dengan psikolog</strong><p>Untuk pertanyaan seputar sesi yang sudah terkonfirmasi.</p></li>
           <li><span className="badge"><Icon name="note" /></span><strong>Ringkasan tersimpan</strong><p>Saran tindak lanjut bisa dibaca lagi di dashboard.</p></li>
-          <li><span className="badge"><Icon name="calendar" /></span><strong>Jadwal bisa diubah</strong><p>Ubah atau batalkan sendiri sampai {CHANGE_HOURS} jam sebelum sesi.</p></li>
+          <li><span className="badge"><Icon name="calendar" /></span><strong>Jadwal bisa diubah</strong><p>Ubah atau batalkan sendiri sebelum batas waktu di halaman sesi.</p></li>
         </ul>
       </section>
 

@@ -31,7 +31,7 @@ export function ConsentForm(p: { id: string; hash: string; name: string; phone: 
       <input type="hidden" name="id" value={p.id} />
       <input type="hidden" name="hash" value={p.hash} />
       <h2>Identitas Anda</h2>
-      <p className="muted">Data ini hanya untuk catatan persetujuan. Psikolog tidak melihatnya.</p>
+      <p className="muted">Data ini hanya untuk catatan persetujuan. Psikolog melihat nama akun Anda, bukan isian formulir ini.</p>
       <div className="two">
         <Field label="Nama lengkap" name="full_name" autoComplete="name" defaultValue={p.name} maxLength={100} />
         <Field label="Usia" name="age" type="number" inputMode="numeric" min={1} max={120} />

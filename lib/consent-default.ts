@@ -24,7 +24,7 @@ export const DEFAULT_CONSENT: ConsentSection[] = [
   },
   {
     title: "Kerahasiaan dan batasnya",
-    body: "Isi konseling dirahasiakan. Psikolog melihat Anda sebagai kode klien, bukan nama, email, atau nomor WhatsApp. Wajah dan suara Anda tetap bisa dikenali saat video call.\nKerahasiaan dapat dibuka seperlunya bila ada risiko serius terhadap keselamatan Anda atau orang lain, atau bila diwajibkan hukum. Dalam keadaan itu, psikolog dapat meminta pengelola mencocokkan kode dengan akun Anda.\n[ISI: ketentuan kode etik dan hukum yang menjadi acuan layanan ini]",
+    body: "Isi konseling dirahasiakan. Psikolog Anda melihat nama akun Anda, tetapi email dan nomor WhatsApp Anda tidak ditampilkan kepadanya. Wajah dan suara Anda juga bisa dikenali saat video call.\nKerahasiaan dapat dibuka seperlunya bila ada risiko serius terhadap keselamatan Anda atau orang lain, atau bila diwajibkan hukum. Dalam keadaan itu, psikolog dapat meminta kontak Anda kepada pengelola.\n[ISI: ketentuan kode etik dan hukum yang menjadi acuan layanan ini]",
   },
   {
     title: "Risiko dan keterbatasan konseling online",
@@ -44,7 +44,7 @@ export const DEFAULT_CONSENT: ConsentSection[] = [
   },
   {
     title: "Data pribadi",
-    body: "Data pada formulir ini dipakai untuk mencatat siapa yang menyetujui, dan bisa dibuka admin untuk keperluan administrasi. Psikolog hanya melihat status, versi, dan waktu persetujuan.\nKami juga menyimpan jadwal, keluhan awal, chat, catatan psikolog, dan ringkasan sesi. Penjelasan lengkapnya ada di Kebijakan privasi.\n[ISI: lama penyimpanan data dan cara penghapusannya]",
+    body: "Data pada formulir ini dipakai untuk mencatat siapa yang menyetujui, dan bisa dibuka admin untuk keperluan administrasi. Psikolog melihat status, versi, dan waktu persetujuan, bukan isi formulir ini.\nKami juga menyimpan jadwal, keluhan awal, chat, catatan psikolog, dan ringkasan sesi. Penjelasan lengkapnya ada di Kebijakan privasi.\n[ISI: lama penyimpanan data dan cara penghapusannya]",
   },
   {
     title: "Keadaan darurat",
@@ -54,4 +54,14 @@ export const DEFAULT_CONSENT: ConsentSection[] = [
     title: "Persetujuan sukarela",
     body: "Anda memberikan persetujuan ini secara sukarela. Anda boleh bertanya kepada psikolog lewat chat di halaman sesi sebelum menyetujui, dan boleh tidak menyetujui. Tanpa persetujuan, ruang konseling online tidak bisa dibuka.\nAnda bisa menarik persetujuan untuk sesi berikutnya dengan menghubungi pengelola.",
   },
+];
+
+/**
+ * Kalimat lama yang menjanjikan nama klien disembunyikan dari psikolog, dan penggantinya.
+ * Dipakai saat server mulai untuk menerbitkan versi baru di database yang masih memuat janji itu.
+ */
+export const NAME_SHOWN: [string, string][] = [
+  ["Psikolog melihat Anda sebagai kode klien, bukan nama, email, atau nomor WhatsApp. Wajah dan suara Anda tetap bisa dikenali saat video call.", "Psikolog Anda melihat nama akun Anda, tetapi email dan nomor WhatsApp Anda tidak ditampilkan kepadanya. Wajah dan suara Anda juga bisa dikenali saat video call."],
+  ["psikolog dapat meminta pengelola mencocokkan kode dengan akun Anda.", "psikolog dapat meminta kontak Anda kepada pengelola."],
+  ["Psikolog hanya melihat status, versi, dan waktu persetujuan.", "Psikolog melihat status, versi, dan waktu persetujuan, bukan isi formulir ini."],
 ];

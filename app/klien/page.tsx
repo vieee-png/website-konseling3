@@ -18,7 +18,7 @@ export default async function Page() {
       {clients.length ? <ul className="bookings">{clients.map((c) => {
         const next = c.list.find((b) => b.status === "terkonfirmasi" && !isOverdue(b));
         return (
-          <li key={c.key} className="booking"><Avatar name={c.name} anonymous />
+          <li key={c.key} className="booking"><Avatar name={c.name} />
             <div><strong>{c.name}</strong><p className="muted">{c.list.filter((b) => b.status === "selesai").length} sesi selesai</p>
               {next && <><p>Berikutnya {tanggal(next.starts_at)}, {jam(next.starts_at)}</p><ConsentStatus b={next} /></>}</div>
             <div className="booking-side"><Link className="btn ghost small" href={`/klien/${c.key}`} aria-label={`Lihat riwayat ${c.name}`}>Lihat riwayat</Link></div></li>

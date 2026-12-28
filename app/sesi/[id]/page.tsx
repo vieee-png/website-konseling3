@@ -54,7 +54,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
   const psy = b.view === "psikolog";
   if (b.status === "menunggu" && !psy) redirect(`/bayar/${id}`);
   const partner = b.partner;
-  if (psy) await logAccess(user, "buka_sesi", `${partner}, sesi ${id.slice(0, 8)}`);
+  if (psy) await logAccess(user, "buka_sesi", `Klien ${b.client_code}, sesi ${id.slice(0, 8)}`);
   const [{ change_hours }, consent] = await Promise.all([settings(), bookingConsent(id)]);
   const change = !psy && canChange(b, change_hours);
   const talk = ["terkonfirmasi", "selesai"].includes(b.status);
@@ -88,7 +88,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
       {batal && b.status !== "dibatalkan" && <p className="notice bad" role="alert">Sesi ini tidak jadi dibatalkan. Status terbarunya ada di bawah ini.</p>}
       <p><Link href="/dashboard">Kembali ke dashboard</Link></p>
       <header className="session-head">
-        <Avatar name={partner} photo={b.photo} size="mid" anonymous={psy} />
+        <Avatar name={partner} photo={b.photo} size="mid" />
         <div><h1>Sesi dengan {partner}</h1><p className="lead">{tanggal(b.starts_at)}, {jam(b.starts_at)}{active && hitungHari(b.starts_at) && ` (${hitungHari(b.starts_at).toLowerCase()})`}</p></div>
         <Status s={b.status} />
       </header>
@@ -145,7 +145,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
           <dl className="facts">
             <dt>Waktu</dt><dd><strong>{tanggal(b.starts_at)}, {jam(b.starts_at)}</strong>, selama {SESSION_MINUTES} menit</dd>
             <dt>Lokasi</dt><dd><strong>{b.psy_address || "Alamat belum diisi. Tanyakan lewat chat."}</strong></dd>
-            <dt>{psy ? "Kode klien" : "Saat datang"}</dt><dd>{psy ? `Klien menyebutkan kode ${partner}.` : <>Sebutkan kode <strong>Klien {b.client_code}</strong>. Anda tidak perlu menyebutkan nama.</>}</dd>
+            <dt>{psy ? "Klien" : "Saat datang"}</dt><dd>{psy ? partner : "Sebutkan nama Anda dan jam sesi."}</dd>
           </dl>
           {!psy && <p className="muted">Bila terlambat atau kesulitan menemukan lokasi, tulis di chat pada halaman ini.</p>}
         </section>
@@ -168,7 +168,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
               <dt>Layanan</dt><dd>{serviceName(b.service)}, {online ? "online" : "tatap muka"}</dd>
               <dt>Keluhan awal</dt><dd className="pre">{b.complaint}</dd>
               {!active && consent && <><dt>Persetujuan</dt><dd>Versi {consent.version}, {tanggal(consent.agreed_at)}.{!psy && <> <Link href={`/persetujuan/${consent.id}`}>Baca kembali</Link></>}</dd></>}
-              {!psy && <><dt>Kode Anda</dt><dd>Klien {b.client_code}. Psikolog melihat kode ini, bukan nama, email, atau nomor telepon Anda.</dd></>}
+              {!psy && <><dt>Identitas Anda</dt><dd>Psikolog melihat nama Anda, bukan email atau nomor WhatsApp.</dd></>}
               {b.pay_status && <><dt>Pembayaran</dt><dd>{rupiah(b.price)}{b.view === "klien" && ` lewat ${b.pay_method}`} ({PAID[b.pay_status]}).{b.view === "klien" && ` Nomor ${b.pay_reference}`}</dd></>}
             </dl>
             {psy && b.status === "terkonfirmasi" && (
@@ -187,7 +187,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
             {!psy && !change && active && <p className="muted">Jadwal bisa diubah atau dibatalkan sendiri sampai {change_hours} jam sebelum sesi. Setelah itu, tulis di chat supaya psikolog bisa membantu.</p>}
           </section>
         </div>
-        {talk && <Chat id={id} partner={partner} code={psy ? undefined : b.client_code} />}
+        {talk && <Chat id={id} partner={partner} client={!psy} />}
       </div>
     </div>
   );

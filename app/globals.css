@@ -205,8 +205,6 @@ legend { font-weight: 650; padding: 0; margin-bottom: 8px; }
 .avatar { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-weight: 750; font-size: 19px; flex: none; object-fit: cover; object-position: 50% 25%; color: var(--ink); }
 .avatar.mid { width: 76px; height: 76px; font-size: 24px; border-radius: 20px; }
 .avatar.big { width: 132px; height: 132px; font-size: 40px; border-radius: 28px; }
-.avatar.anon { background: var(--leaf-soft); color: var(--leaf); }
-.avatar.anon .icon { width: 50%; height: 50%; }
 .avatar.blank { background: var(--leaf-soft); color: var(--muted); font-size: 14px; font-weight: 600; text-align: center; padding: 10px; }
 .t0 { background: #ffc85c; } .t1 { background: #ffb59c; } .t2 { background: #a9d8b8; } .t3 { background: #b9d5ee; }
 .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 8px; }

@@ -80,7 +80,7 @@ export async function updateAccount(_: FormState, f: FormData): Promise<FormStat
   if (name.length < 2) return { error: "Isi nama Anda." };
   if (!PHONE.test(phone)) return { error: "Nomor WhatsApp belum benar. Contoh: 081234567890." };
   await q(
-    `with old as (insert into identity_history (user_id, name, phone) select id, name, phone from users where id=$1 and (name<>$2 or phone<>$3))
+    `with old as (insert into identity_history (user_id, name, phone) select id, '', phone from users where id=$1 and phone<>$3)
      update users set name=$2, phone=$3, domicile=$4 where id=$1`,
     [user.id, name, phone, text(f, "domicile", 100)],
   );

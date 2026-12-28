@@ -25,7 +25,7 @@ export default async function Page({ params }: PageProps<"/persetujuan/[id]">) {
           <dt>Email</dt><dd>{c.email}</dd>
           <dt>Domisili</dt><dd>{c.domicile}</dd>
         </dl>
-        <p className="muted">Psikolog tidak melihat data ini.</p></section>
+        <p className="muted">Psikolog melihat nama akun Anda, bukan isian formulir ini.</p></section>
       <ConsentText doc={c.document} />
     </div>
   );

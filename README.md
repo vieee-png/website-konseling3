@@ -56,7 +56,7 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 
 | Bagian | Tabel | Isi |
 | --- | --- | --- |
-| Akun | `users`, `identity_history`, `sessions`, `login_attempts` | nama, email, nomor WhatsApp, domisili, peran, status aktif, kode klien, hash kata sandi, nama dan nomor lama, token login (hash) |
+| Akun | `users`, `identity_history`, `sessions`, `login_attempts` | nama, email, nomor WhatsApp, domisili, peran, status aktif, kode klien, hash kata sandi, nomor lama, token login (hash) |
 | Psikolog | `psychologists`, `psychologist_photos`, `availability` | gelar, izin, pendidikan, kompetensi, layanan, tarif, foto, jadwal |
 | Janji | `bookings`, `payments` | psikolog, layanan, cara bertemu, waktu, keluhan awal, status, pembayaran |
 | Sesi | `messages`, `session_notes`, `evaluations`, `signals` | chat, catatan pribadi psikolog, ringkasan, penilaian, data penyambung video. Gambar dan suara tidak disimpan |
@@ -80,7 +80,9 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 | Janji, chat, ringkasan | miliknya | klien yang ditanganinya | tidak |
 | Catatan pribadi psikolog | tidak | miliknya | tidak |
 | Status dan waktu persetujuan | miliknya | klien yang ditanganinya | ya |
-| Identitas di persetujuan | miliknya | tidak | ya, dicatat |
+| Nama klien | miliknya | klien yang ditanganinya | ya, dicatat |
+| Email dan nomor klien | miliknya | tidak | ya, dicatat |
+| Isian identitas di persetujuan | miliknya | tidak | ya, dicatat |
 | Daftar akun | tidak | tidak | ya, dicatat |
 
 ## Foto dan penilaian psikolog
@@ -99,12 +101,13 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 
 ## Privasi klien
 
-- Psikolog melihat klien sebagai kode acak yang tetap, misalnya `Klien 7F3A92B1` (kolom `users.client_code`). Database lama mendapat kolom ini otomatis saat server mulai.
-- Klien dan psikolog memakai query terpisah di `lib/data.ts`. Query psikolog tidak mengambil nama, email, telepon, ID akun, atau nomor referensi pembayaran. Pertahankan aturan ini saat menambah fitur, termasuk notifikasi.
-- Nama lengkap akun, email, dan nomor HP di keluhan, chat, dan komentar disamarkan di server (`lib/mask.ts`). Teks aslinya tetap tersimpan di database. Nama panggilan, akun media sosial, dan petunjuk lain tidak tertangkap.
-- Klien mengubah atau membatalkan jadwal sendiri sampai `CHANGE_HOURS` jam sebelum sesi (`lib/config.ts`). Pembatalan masuk daftar pengembalian dana.
-- Ini pseudonim, bukan anonim. Pengelola database, admin yang memproses pengembalian dana, dan penyedia pembayaran masih bisa mengenali klien.
-- Admin bisa mencocokkan kode dengan akun di halaman Akun, dan pembukaannya dicatat. Siapkan prosedur kapan hal itu boleh dilakukan sebelum layanan dibuka.
+- Psikolog melihat nama akun klien yang ditanganinya. Pesanan yang tidak pernah dibayar hanya tertulis "Calon klien". Psikolog lain tidak bisa membukanya.
+- Kode acak (`users.client_code`) dipakai di URL riwayat dan catatan akses, supaya nama klien tidak tertulis di sana.
+- Klien dan psikolog memakai query terpisah di `lib/data.ts`. Query psikolog tidak mengambil email, telepon, ID akun, atau nomor referensi pembayaran. Pertahankan aturan ini saat menambah fitur, termasuk notifikasi.
+- Email dan nomor HP di keluhan, chat, dan komentar disamarkan di server (`lib/mask.ts`). Teks aslinya tetap tersimpan di database. Akun media sosial dan petunjuk lain tidak tertangkap.
+- Klien mengubah atau membatalkan jadwal sendiri sampai batas jam yang diatur di Admin, Konfigurasi. Pembatalan masuk daftar pengembalian dana.
+- Dalam keadaan darurat, psikolog meminta kontak klien kepada admin. Admin melihatnya di halaman Akun, dan pembukaannya dicatat. Siapkan prosedurnya sebelum layanan dibuka.
+- Database yang masih memuat janji lama "psikolog melihat kode klien" di informed consent otomatis mendapat versi baru saat server mulai. Klien menyetujuinya ulang sebelum sesi online berikutnya, dan persetujuan lama tetap tersimpan. Bila kalimat itu sudah diubah sendiri oleh admin, perbaiki lewat Admin, Informed consent.
 - Data tidak dienkripsi lagi oleh aplikasi. Perlindungan saat disimpan bergantung pada enkripsi penyedia database.
 
 ## Memasang di Netlify

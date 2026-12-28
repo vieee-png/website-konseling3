@@ -14,9 +14,9 @@ export function DateBlock({ at }: { at: Date }) {
   return <span className="date-block" aria-hidden="true"><small>{weekday}</small><strong>{day}</strong><small>{month}</small></span>;
 }
 
-type Props = { b: BookingItem; href: string; label: string; anonymous?: boolean; main?: boolean; note?: string };
+type Props = { b: BookingItem; href: string; label: string; main?: boolean; note?: string };
 
-export function BookingRow({ b, href, label, anonymous, main, note }: Props) {
+export function BookingRow({ b, href, label, main, note }: Props) {
   return (
     <li className="booking">
       <DateBlock at={b.starts_at} />
@@ -27,17 +27,17 @@ export function BookingRow({ b, href, label, anonymous, main, note }: Props) {
         {b.status === "terkonfirmasi" && <ConsentStatus b={b} />}
         {note && <p className="small-text">{note}</p>}
       </div>
-      <div className="booking-side"><Status s={b.status} /><Link className={main ? "btn small" : "btn ghost small"} href={href} aria-label={`${label}, ${anonymous ? "" : "sesi dengan "}${b.partner}, ${tanggal(b.starts_at)}`}>{label}</Link></div>
+      <div className="booking-side"><Status s={b.status} /><Link className={main ? "btn small" : "btn ghost small"} href={href} aria-label={`${label}, sesi dengan ${b.partner}, ${tanggal(b.starts_at)}`}>{label}</Link></div>
     </li>
   );
 }
 
 /** Kartu besar untuk sesi terdekat. */
-export function NextSession({ b, anonymous, children }: { b: BookingItem; anonymous?: boolean; children: ReactNode }) {
+export function NextSession({ b, children }: { b: BookingItem; children: ReactNode }) {
   return (
     <article className="next">
       <div className="split"><p className="when">{hitungHari(b.starts_at) || "Sedang berlangsung"}</p><Status s={b.status} /></div>
-      <div className="mini"><Avatar name={b.partner} photo={b.photo} size="mid" anonymous={anonymous} /><div><h3>{b.partner}</h3><p>{serviceName(b.service)}</p></div></div>
+      <div className="mini"><Avatar name={b.partner} photo={b.photo} size="mid" /><div><h3>{b.partner}</h3><p>{serviceName(b.service)}</p></div></div>
       <ul className="meta">
         <li><Icon name="calendar" />{tanggal(b.starts_at)}</li>
         <li><Icon name="clock" />{jam(b.starts_at)}</li>

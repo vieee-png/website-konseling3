@@ -10,7 +10,7 @@ create table if not exists users (
   consent_at timestamptz,
   created_at timestamptz not null default now()
 );
--- Kode acak yang dilihat psikolog sebagai pengganti identitas klien. Tidak diturunkan dari data pribadi.
+-- Kode acak untuk URL dan catatan akses, supaya nama klien tidak tertulis di sana. Tidak diturunkan dari data pribadi.
 -- Database lama ikut mendapat kolom ini, dan setiap akun yang sudah ada diberi kode sendiri.
 alter table users add column if not exists client_code text not null unique
   default upper(substr(gen_random_uuid()::text, 1, 8));
@@ -119,7 +119,7 @@ create table if not exists evaluations (
 alter table users add column if not exists active boolean not null default true;
 alter table users add column if not exists domicile text not null default '';
 alter table psychologists add column if not exists title text not null default '';
--- Nama dan nomor lama tetap diingat, supaya teks lama yang memuatnya tetap disamarkan dari psikolog.
+-- Nomor lama tetap diingat, supaya teks lama yang memuatnya tetap disamarkan dari psikolog. Kolom name tidak dipakai lagi.
 create table if not exists identity_history (
   user_id uuid not null references users(id) on delete cascade,
   name text not null,

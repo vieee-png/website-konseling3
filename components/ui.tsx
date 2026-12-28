@@ -10,10 +10,9 @@ const STATUS_ICON: Record<string, IconName> = { menunggu: "wallet", terkonfirmas
 
 export const Status = ({ s }: { s: string }) => <span className={`status ${s}`}><Icon name={STATUS_ICON[s] ?? "note"} />{STATUS[s] ?? s}</span>;
 
-/** Foto profil, atau inisial bila belum ada foto. Klien di sisi psikolog memakai ikon, karena yang tampil hanya kode. */
-export function Avatar({ name, photo, size = "", anonymous }: { name: string; photo?: string | null; size?: "" | "mid" | "big"; anonymous?: boolean }) {
+/** Foto profil, atau inisial bila belum ada foto. */
+export function Avatar({ name, photo, size = "" }: { name: string; photo?: string | null; size?: "" | "mid" | "big" }) {
   if (photo) return <Image className={`avatar ${size}`} src={photo} alt={`Foto ${name}`} width={240} height={240} unoptimized />;
-  if (anonymous) return <span className={`avatar anon ${size}`} aria-hidden="true"><Icon name="person" /></span>;
   const tone = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 4;
   return <span className={`avatar t${tone} ${size}`} aria-hidden="true">{initials(name)}</span>;
 }

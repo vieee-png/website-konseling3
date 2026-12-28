@@ -6,7 +6,7 @@ export const SITE = {
 };
 
 // Versi kebijakan privasi yang disetujui pengguna saat mendaftar.
-export const PRIVACY_VERSION = "2026-12-28";
+export const PRIVACY_VERSION = "2026-12-28T22:45:00+07:00";
 
 /**
  * Mode demo: pembayaran disimulasikan, akun contoh dibuat otomatis, dan ruang

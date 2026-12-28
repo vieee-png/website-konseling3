@@ -19,7 +19,7 @@ export default async function Page({ params }: PageProps<"/klien/[kode]">) {
   return (
     <div className="page mid">
       <p><Link href="/klien">Semua klien saya</Link></p>
-      <h1>Riwayat Klien {kode}</h1>
+      <h1>Riwayat {rows[0].partner}</h1>
       <p className="lead">Sesi klien ini dengan Anda. Pembukaan halaman ini dicatat.</p>
       <ul className="bookings">{rows.map((b) => (
         <li key={b.id} className="booking"><DateBlock at={b.starts_at} />

@@ -106,7 +106,7 @@ export function RegisterForm({ next }: { next: string }) {
   return (
     <Form use={form}>
       <input type="hidden" name="next" value={next} />
-      <Field label="Nama" name="name" autoComplete="name" required hint="Nama, email, dan nomor WhatsApp tidak ditampilkan ke psikolog. Psikolog hanya melihat kode klien." />
+      <Field label="Nama" name="name" autoComplete="name" required hint="Psikolog yang Anda pesan melihat nama ini. Email dan nomor WhatsApp tidak ditampilkan kepadanya." />
       <Field label="Email" name="email" type="email" autoComplete="email" required />
       <Field label="Nomor WhatsApp" name="phone" type="tel" autoComplete="tel" required placeholder="081234567890" />
       <Field label="Kata sandi" name="password" type="password" autoComplete="new-password" required minLength={8} hint="Minimal 8 karakter." />
@@ -192,7 +192,7 @@ export function BookingForm(p: BookingProps) {
         <div>
           <label className="check">
             <input type="checkbox" name="share" aria-describedby="share-error" />
-            <span>Saya setuju keluhan awal ini dibagikan ke psikolog yang saya pilih. Psikolog melihat kode klien, bukan nama, email, atau nomor telepon saya.</span>
+            <span>Saya setuju keluhan awal ini dibagikan ke psikolog yang saya pilih. Psikolog melihat nama saya, bukan email atau nomor WhatsApp saya.</span>
           </label>
           <FieldError name="share" />
         </div>
@@ -260,7 +260,7 @@ export function EvaluationForm({ id }: { id: string }) {
           <label key={t} className="choice"><input type="radio" name="rating" value={i + 1} required /><span><span className="pick-stars" aria-hidden="true">{"★".repeat(i + 1)}</span>{t}<small>{i + 1} dari 5</small></span></label>
         ))}
       </fieldset>
-      <Area label="Komentar (opsional)" name="comment" maxLength={1000} rows={3} hint="Komentar hanya dibaca psikolog Anda, dengan kode klien. Nilai masuk ke rata-rata di profil." />
+      <Area label="Komentar (opsional)" name="comment" maxLength={1000} rows={3} hint="Komentar hanya dibaca psikolog Anda, bersama nama Anda. Nilai masuk ke rata-rata di profil." />
       <Submit>Kirim penilaian</Submit>
     </Form>
   );

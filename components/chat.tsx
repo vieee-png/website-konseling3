@@ -5,7 +5,7 @@ import { jam } from "@/lib/format";
 
 type Msg = { id: number; mine: boolean; body: string; at: string };
 
-export function Chat({ id, partner, code }: { id: string; partner: string; code?: string }) {
+export function Chat({ id, partner, client }: { id: string; partner: string; client: boolean }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -44,7 +44,7 @@ export function Chat({ id, partner, code }: { id: string; partner: string; code?
   return (
     <section className="chat" aria-label={`Chat dengan ${partner}`}>
       <h2>Chat dengan {partner}</h2>
-      {code && <p className="muted">Psikolog melihat Anda sebagai Klien {code}. Email dan nomor HP di pesan Anda disamarkan otomatis, tetapi sebaiknya tetap jangan menulis identitas.</p>}
+      {client && <p className="muted">Psikolog melihat nama Anda. Email dan nomor HP di pesan Anda disamarkan otomatis.</p>}
       <div className="messages" ref={box} aria-live="polite">
         {!messages.length && <p className="muted">Belum ada pesan. Gunakan chat untuk pertanyaan seputar sesi. Pesan tidak selalu dibalas segera.</p>}
         {messages.map((m) => <div key={m.id} className={m.mine ? "msg mine" : "msg"}><p>{m.body}</p><time>{jam(m.at)}</time></div>)}

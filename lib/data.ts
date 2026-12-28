@@ -84,10 +84,10 @@ export async function openSlots(psychologistId: string): Promise<Day[]> {
   return days;
 }
 
-/** Baris di dashboard. `partner` berisi nama psikolog untuk klien, dan kode klien untuk psikolog. */
+/** Baris di dashboard. `partner` berisi nama pasangannya: psikolog untuk klien, dan klien untuk psikolog. */
 export type BookingItem = {
   id: string; service: string; mode: "online" | "offline"; starts_at: Date; status: string; rating: number | null; hold_until: Date | null; partner: string;
-  /** Pengelompok riwayat: slug psikolog untuk klien, kode klien untuk psikolog. */
+  /** Pengelompok riwayat: slug psikolog untuk klien, kode klien untuk psikolog. Dipakai di URL supaya nama klien tidak ikut di sana. */
   partner_key: string;
   /** Status informed consent. Sesi tatap muka tidak memerlukannya. */
   consent: "sudah" | "belum" | "tidak_perlu";
@@ -102,7 +102,7 @@ type BookingBase = BookingItem & {
 export type ClientBooking = BookingBase & {
   view: "klien"; psychologist_id: string; psy_slug: string; pay_method: string | null; pay_reference: string | null;
 };
-/** Sengaja tidak punya nama, email, telepon, ID akun, atau nomor referensi pembayaran klien. */
+/** Nama klien ada di `partner`. Sengaja tidak punya email, telepon, ID akun, atau nomor referensi pembayaran klien. */
 export type PsychologistBooking = BookingBase & { view: "psikolog" };
 export type Booking = ClientBooking | PsychologistBooking;
 
@@ -123,13 +123,17 @@ const ITEM = `b.id, b.service, b.mode, b.starts_at, b.status, b.hold_until, e.ra
 const DETAIL = `${ITEM}, c.client_code, b.complaint, b.price, p.address as psy_address, y.status as pay_status,
   n.summary, n.recommendation, n.follow_up::text as follow_up, n.shared, e.comment`;
 
-// Psikolog punya query sendiri, jadi identitas klien tidak pernah ikut terbaca, bukan sekadar disembunyikan.
+// Psikolog punya query sendiri, jadi kontak klien tidak pernah ikut terbaca, bukan sekadar disembunyikan.
+// Nama tampil setelah orang itu menjadi kliennya. Pesanan yang tidak pernah dibayar hanya tertulis "Calon klien".
+const CLIENT_NAME = `case when b.status in ('terkonfirmasi','selesai') or y.status is not null or exists (
+  select 1 from bookings h where h.client_id=b.client_id and h.psychologist_id=b.psychologist_id and h.status in ('terkonfirmasi','selesai')
+) then c.name else 'Calon klien' end`;
 const VIEW = {
   klien: {
     partner: `pu.name as partner, p.slug as partner_key, ${PHOTO}`, owner: "b.client_id",
     detail: `${DETAIL}, 'klien' as view, b.psychologist_id, p.slug as psy_slug, y.method as pay_method, y.reference as pay_reference`,
   },
-  psikolog: { partner: "'Klien ' || c.client_code as partner, c.client_code as partner_key, null as photo", owner: "p.user_id", detail: `${DETAIL}, 'psikolog' as view` },
+  psikolog: { partner: `${CLIENT_NAME} as partner, c.client_code as partner_key, null as photo`, owner: "p.user_id", detail: `${DETAIL}, 'psikolog' as view` },
 };
 
 export async function listBookings(user: User): Promise<BookingItem[]> {
@@ -139,22 +143,16 @@ export async function listBookings(user: User): Promise<BookingItem[]> {
   return q<BookingItem>(`select ${ITEM}, ${v.partner} ${FROM} where ${v.owner}=$1 order by b.starts_at`, [user.id]);
 }
 
-/** Kode yang dilihat psikolog, untuk ditunjukkan kepada klien pemilik akun itu sendiri. */
-export async function ownClientCode(user: User) {
-  const [c] = await q<{ client_code: string }>("select client_code from users where id=$1", [user.id]);
-  return c.client_code;
-}
-
 export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-/** Identitas klien hanya dibaca di dalam fungsi ini, untuk menyamarkan teks yang akan dilihat psikolog. */
+/** Nomor klien hanya dibaca di dalam fungsi ini, untuk menyamarkan kontak di teks yang akan dilihat psikolog. */
 async function maskFor(bookingId: string) {
-  const all = await q<{ name: string; phone: string }>(
+  const all = await q<{ phone: string }>(
     `with c as (select client_id as id from bookings where id=$1)
-     select name, phone from users where id=(select id from c)
-     union select name, phone from identity_history where user_id=(select id from c)
-     union select full_name, whatsapp from consents where client_id=(select id from c)`, [bookingId]);
-  return contactMask(all);
+     select phone from users where id=(select id from c)
+     union select phone from identity_history where user_id=(select id from c)
+     union select whatsapp from consents where client_id=(select id from c)`, [bookingId]);
+  return contactMask(all.map((c) => c.phone));
 }
 
 /** Mengembalikan booking hanya bila pengguna adalah klien atau psikolognya, dengan isi sesuai perannya. */

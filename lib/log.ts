@@ -33,7 +33,7 @@ export const logAccess = (user: User, action: LogAction, detail = "", every = fa
 
 export const recentLogs = () =>
   q<{ id: string; at: Date; action: LogAction; detail: string; name: string; role: string }>(
-    // Klien ditulis dengan kodenya, jadi catatan ini tidak menambah tempat munculnya nama klien.
+    // Klien ditulis dengan kodenya, jadi catatan ini tidak menambah tempat munculnya nama klien. Admin bisa mencocokkannya di halaman Akun.
     `select l.id, l.at, l.action, l.detail, case when u.role='klien' then 'Klien ' || u.client_code else u.name end as name, u.role
      from access_logs l join users u on u.id=l.actor_id order by l.id desc limit 200`,
   );

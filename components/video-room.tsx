@@ -163,7 +163,7 @@ export function VideoRoom({ id, caller, partner, iceServers, relayOnly }: { id: 
                 <h2>Ruang konseling dengan {partner}</h2>
                 <p>Cari tempat yang tenang dan pakai earphone. Sesi tidak direkam oleh website ini.</p>
                 <button className="btn accent" onClick={() => join(true)}>Masuk ke ruang konseling</button>
-                {caller && <><button className="btn ghost" onClick={() => join(false)}>Masuk dengan kamera mati</button><p>Psikolog hanya melihat kode Anda, tetapi wajah dan suara tetap bisa dikenali.</p></>}
+                {caller && <><button className="btn ghost" onClick={() => join(false)}>Masuk dengan kamera mati</button><p>Anda bisa menyalakan kamera nanti bila sudah nyaman.</p></>}
               </>
             )}
             {error && <p className="notice bad" role="alert">{error}</p>}
