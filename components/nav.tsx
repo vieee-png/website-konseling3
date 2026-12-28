@@ -33,7 +33,10 @@ export function Nav({ role }: { role?: "klien" | "psikolog" | "admin" }) {
       <nav id="menu" aria-label="Utama" className={open ? "open" : undefined}>
         {link("/psikolog", "Cari psikolog")}
         {role === "psikolog" && link("/jadwal", "Jadwal praktik")}
+        {role === "psikolog" && link("/klien", "Klien")}
+        {role === "klien" && link("/riwayat", "Riwayat")}
         {role && (role === "admin" ? link("/admin", "Admin") : link("/dashboard", "Dashboard"))}
+        {role && link("/profil", "Profil")}
         {role ? <form action={logout}><button className="link">Keluar</button></form> : link("/masuk", "Masuk")}
         {!role && link("/daftar", "Daftar", "btn small wide-only")}
       </nav>

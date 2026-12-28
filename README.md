@@ -29,7 +29,59 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 - Warna dan tampilan: `app/globals.css`
 - Kebijakan privasi: `app/privasi/page.tsx`
 - Ilustrasi layanan: `components/service-art.tsx` (digambar sendiri, tanpa gambar dari situs lain)
-- Psikolog: masuk sebagai admin, buka halaman Admin, lalu tekan Ubah profil. Foto, deskripsi singkat, keahlian, layanan, alamat, dan tarif diubah di sana.
+- Psikolog: masuk sebagai admin, buka halaman Admin, lalu tekan Ubah profil. Nama, gelar, izin praktik, layanan, tarif, dan jadwal diubah di sana. Psikolog mengubah foto, deskripsi, kompetensi, dan pendekatannya sendiri di halaman Profil.
+- Kontak, psikolog penanggung jawab, dan batas ubah jadwal: Admin, lalu Konfigurasi
+- Informed consent: Admin, lalu Informed consent. Naskah awalnya ada di `lib/consent-default.ts` dan hanya dipakai saat database belum punya versi.
+- Syarat layanan dan bantuan: `app/syarat/page.tsx` dan `app/bantuan/page.tsx`
+
+## Alur penggunaan
+
+**Klien**
+
+1. Membuat akun, lalu memilih psikolog dan jam yang kosong.
+2. Memilih layanan, menulis keluhan awal, dan membayar (simulasi dalam mode demo).
+3. Untuk sesi online, membaca informed consent, mengisi identitas, mencentang pernyataan, lalu menekan "Saya telah membaca dan menyetujui".
+4. Masuk ke ruang konseling saat jadwal tiba.
+5. Membaca ringkasan, menilai sesi, dan melihat Riwayat per psikolog.
+
+**Psikolog**
+
+1. Melengkapi Profil dan Jadwal praktik.
+2. Melihat janji dan status informed consent di Dashboard.
+3. Membuka sesi, membaca keluhan awal, lalu masuk ke ruang konseling.
+4. Menulis catatan pribadi dan ringkasan untuk klien, lalu menyelesaikan sesi.
+5. Melihat riwayat klien yang ditanganinya di halaman Klien.
+
+## Data yang disimpan
+
+| Bagian | Tabel | Isi |
+| --- | --- | --- |
+| Akun | `users`, `identity_history`, `sessions`, `login_attempts` | nama, email, nomor WhatsApp, domisili, peran, status aktif, kode klien, hash kata sandi, nama dan nomor lama, token login (hash) |
+| Psikolog | `psychologists`, `psychologist_photos`, `availability` | gelar, izin, pendidikan, kompetensi, layanan, tarif, foto, jadwal |
+| Janji | `bookings`, `payments` | psikolog, layanan, cara bertemu, waktu, keluhan awal, status, pembayaran |
+| Sesi | `messages`, `session_notes`, `evaluations`, `signals` | chat, catatan pribadi psikolog, ringkasan, penilaian, data penyambung video. Gambar dan suara tidak disimpan |
+| Riwayat | tidak ada tabel sendiri | dibaca dari janji dan sesi, sesuai hak akses |
+| Informed consent | `consent_versions`, `consents` | isi setiap versi, identitas klien, psikolog, layanan, waktu, versi, dan salinan isi yang disetujui |
+| Catatan akses | `access_logs` | pelaku, tindakan, dan waktu, tanpa isi konseling |
+| Konfigurasi | `settings` | kontak, penanggung jawab, batas ubah jadwal |
+
+## Informed consent
+
+- Wajib untuk sesi online. Server menolak ruang konseling untuk kedua pihak sebelum klien menyetujui, jadi aturan ini tidak bisa dilewati dari browser.
+- Satu persetujuan berlaku untuk psikolog dan layanan yang sama. Psikolog atau layanan lain memerlukan persetujuan sendiri.
+- Versi yang sudah terbit tidak bisa diubah. Saat menerbitkan versi baru, admin memilih apakah klien perlu menyetujui ulang. Versi yang terbit saat sesi berlangsung baru berlaku untuk sesi berikutnya.
+- Klien di bawah `MIN_CONSENT_AGE` tahun (`lib/config.ts`) tidak bisa menyetujui sendiri. Batas ini perlu dipastikan oleh pengelola.
+- Naskah awal adalah contoh. **Isinya harus ditinjau dan disahkan psikolog penanggung jawab** sebelum dipakai. Bagian `[ISI: ...]` sengaja dibiarkan kosong, dan website menandainya. Website ini tidak menyatakan sudah memenuhi semua ketentuan hukum atau etika profesi.
+
+## Hak akses
+
+| Data | Klien | Psikolog | Admin |
+| --- | --- | --- | --- |
+| Janji, chat, ringkasan | miliknya | klien yang ditanganinya | tidak |
+| Catatan pribadi psikolog | tidak | miliknya | tidak |
+| Status dan waktu persetujuan | miliknya | klien yang ditanganinya | ya |
+| Identitas di persetujuan | miliknya | tidak | ya, dicatat |
+| Daftar akun | tidak | tidak | ya, dicatat |
 
 ## Foto dan penilaian psikolog
 
@@ -52,7 +104,8 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 - Nama lengkap akun, email, dan nomor HP di keluhan, chat, dan komentar disamarkan di server (`lib/mask.ts`). Teks aslinya tetap tersimpan di database. Nama panggilan, akun media sosial, dan petunjuk lain tidak tertangkap.
 - Klien mengubah atau membatalkan jadwal sendiri sampai `CHANGE_HOURS` jam sebelum sesi (`lib/config.ts`). Pembatalan masuk daftar pengembalian dana.
 - Ini pseudonim, bukan anonim. Pengelola database, admin yang memproses pengembalian dana, dan penyedia pembayaran masih bisa mengenali klien.
-- Belum ada halaman untuk mencocokkan kode dengan akun saat keadaan darurat. Pengelola harus mencarinya di database, jadi siapkan prosedurnya sebelum layanan dibuka.
+- Admin bisa mencocokkan kode dengan akun di halaman Akun, dan pembukaannya dicatat. Siapkan prosedur kapan hal itu boleh dilakukan sebelum layanan dibuka.
+- Data tidak dienkripsi lagi oleh aplikasi. Perlindungan saat disimpan bergantung pada enkripsi penyedia database.
 
 ## Memasang di Netlify
 
@@ -82,7 +135,7 @@ Dalam mode demo siapa pun bisa mendaftar, jadi jangan pakai untuk data sungguhan
 3. Hubungkan payment gateway di fungsi `pay` (`lib/actions.ts`). Tanpa itu, hanya sesi bertarif Rp0 yang bisa dipesan sampai selesai. Tandai lunas hanya dari notifikasi server gateway yang sudah diverifikasi.
 4. Siapkan server TURN (`TURN_URL`) supaya video call tersambung di jaringan kantor atau seluler yang ketat. Bila terisi, sambungan klien selalu lewat server ini sehingga alamat IP-nya tidak terkirim ke psikolog. Tanpa TURN, alamat IP klien bisa terlihat.
 5. Pasang HTTPS. Kamera dan login tidak berfungsi tanpa HTTPS.
-6. Tinjau kebijakan privasi dengan ahli hukum, dan pastikan enkripsi serta cadangan database aktif.
+6. Lengkapi dan sahkan informed consent, lalu tinjau syarat layanan dan kebijakan privasi dengan ahli hukum. Cari tanda "Belum diisi pengelola" di website, dan pastikan enkripsi serta cadangan database aktif.
 
 Belum tersedia: lupa kata sandi, verifikasi email, dan pengingat jadwal lewat email atau WhatsApp.
 

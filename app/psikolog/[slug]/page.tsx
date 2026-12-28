@@ -23,7 +23,7 @@ export default async function Page({ params, searchParams }: PageProps<"/psikolo
       <div className="card booker">
         <header className="booker-who">
           <Avatar name={p.name} photo={p.photo} size="big" />
-          <div><h1>{p.name}</h1><Rating p={p} /></div>
+          <div><h1>{p.name}</h1>{p.title && <p>{p.title}</p>}<Rating p={p} /></div>
           <License p={p} />
           {(p.short_bio || p.bio) && <p className="about-box"><span className="clamp">{p.short_bio || p.bio}</span></p>}
           <ul className="meta">
@@ -43,7 +43,7 @@ export default async function Page({ params, searchParams }: PageProps<"/psikolo
 
       <div className="about">
         {p.bio && <section className="card wide"><h2>Tentang {p.name}</h2><p className="pre">{p.bio}</p></section>}
-        {p.expertise.length > 0 && <section className="card"><span className="badge"><Icon name="check" /></span><h2>Keahlian</h2><Chips items={p.expertise} /></section>}
+        {p.expertise.length > 0 && <section className="card"><span className="badge"><Icon name="check" /></span><h2>Kompetensi</h2><Chips items={p.expertise} /></section>}
         {p.education.length > 0 && <section className="card"><span className="badge"><Icon name="work" /></span><h2>Pendidikan</h2><ul className="plain">{p.education.map((e) => <li key={e}>{e}</li>)}</ul></section>}
         {p.approach && <section className="card"><span className="badge"><Icon name="chat" /></span><h2>Pendekatan</h2><p>{p.approach}</p></section>}
         <section className="wide"><h2>Layanan dari {p.name}</h2>

@@ -21,7 +21,7 @@ const FieldErrors = createContext<Errors>({});
 const OFFLINE = "Server tidak bisa dihubungi, jadi data belum tentu tersimpan. Periksa koneksi, lalu coba lagi.";
 
 /** Koneksi yang putus menjadi pesan di formulir, bukan halaman kesalahan yang menghapus isian. */
-function useForm(action: Action, offline = OFFLINE) {
+export function useForm(action: Action, offline = OFFLINE) {
   return useActionState(async (state: FormState, f: FormData): Promise<FormState> => {
     try {
       return await action(state, f);
@@ -35,7 +35,7 @@ function useForm(action: Action, offline = OFFLINE) {
 type FormProps = { use: [FormState, (f: FormData) => void, boolean]; children: ReactNode; className?: string; check?: (f: FormData) => Errors; quiet?: boolean };
 
 /** Formulir yang tidak mengosongkan isian saat server mengembalikan pesan kesalahan. */
-function Form({ use, children, className = "stack", check, quiet }: FormProps) {
+export function Form({ use, children, className = "stack", check, quiet }: FormProps) {
   const [state, action, pending] = use;
   const [errors, setErrors] = useState<Errors>({});
   return (
@@ -58,34 +58,36 @@ function Form({ use, children, className = "stack", check, quiet }: FormProps) {
   );
 }
 
-function FieldError({ name }: { name: string }) {
+export function FieldError({ name }: { name: string }) {
   const message = useContext(FieldErrors)[name];
   return message ? <p className="field-error" id={`${name}-error`}>{message}</p> : null;
 }
 
-function Submit({ children, className = "btn", ...rest }: { children: ReactNode; className?: string; name?: string; value?: string }) {
+export function Submit({ children, className = "btn", ...rest }: { children: ReactNode; className?: string; name?: string; value?: string }) {
   const pending = useContext(Pending);
   return <button className={className} disabled={pending} aria-busy={pending} {...rest}>{pending ? "Sebentar…" : children}</button>;
 }
 
-function Notice({ state }: { state: FormState }) {
+export function Notice({ state }: { state: FormState }) {
   if (state.error) return <p className="notice bad" role="alert">{state.error}</p>;
   if (state.ok) return <p className="notice good" role="status">{state.ok}</p>;
   return null;
 }
 
 type FieldProps = { label: string; name: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>;
-function Field({ label, hint, ...p }: FieldProps) {
+export function Field({ label, hint, ...p }: FieldProps) {
+  const error = useContext(FieldErrors)[p.name];
   return (
     <label className="field">
       <span>{label}</span>
-      <input {...p} aria-describedby={hint ? `${p.name}-hint` : undefined} />
+      <input {...p} aria-invalid={!!error} aria-describedby={`${error ? `${p.name}-error ` : ""}${hint ? `${p.name}-hint` : ""}` || undefined} />
       {hint && <small id={`${p.name}-hint`}>{hint}</small>}
+      {error && <span className="field-error" id={`${p.name}-error`}>{error}</span>}
     </label>
   );
 }
 
-function Area({ label, hint, ...p }: { label: string; name: string; hint?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Area({ label, hint, ...p }: { label: string; name: string; hint?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const error = useContext(FieldErrors)[p.name];
   return (
     <div>
@@ -104,13 +106,13 @@ export function RegisterForm({ next }: { next: string }) {
   return (
     <Form use={form}>
       <input type="hidden" name="next" value={next} />
-      <Field label="Nama" name="name" autoComplete="name" required hint="Nama, email, dan nomor telepon tidak ditampilkan ke psikolog. Psikolog hanya melihat kode klien." />
+      <Field label="Nama" name="name" autoComplete="name" required hint="Nama, email, dan nomor WhatsApp tidak ditampilkan ke psikolog. Psikolog hanya melihat kode klien." />
       <Field label="Email" name="email" type="email" autoComplete="email" required />
-      <Field label="Nomor telepon" name="phone" type="tel" autoComplete="tel" required placeholder="081234567890" />
+      <Field label="Nomor WhatsApp" name="phone" type="tel" autoComplete="tel" required placeholder="081234567890" />
       <Field label="Kata sandi" name="password" type="password" autoComplete="new-password" required minLength={8} hint="Minimal 8 karakter." />
       <label className="check">
         <input type="checkbox" name="consent" required />
-        <span>Saya menyetujui <Link href="/privasi" target="_blank">kebijakan privasi</Link>, termasuk pemrosesan keluhan dan catatan konseling saya untuk keperluan layanan.</span>
+        <span>Saya menyetujui <Link href="/syarat" target="_blank">syarat layanan</Link> dan <Link href="/privasi" target="_blank">kebijakan privasi</Link>, termasuk pemrosesan keluhan dan catatan konseling saya untuk keperluan layanan.</span>
       </label>
       <Submit className="btn wide">Buat akun</Submit>
       <p className="muted">Sudah punya akun? <Link href={`/masuk?next=${encodeURIComponent(next)}`}>Masuk</Link></p>
@@ -284,7 +286,8 @@ export function NotesForm(p: { id: string; done: boolean; privateNotes: string; 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const HOURS = Array.from({ length: 14 }, (_, i) => i + 8);
 
-export function ScheduleForm({ slots }: { slots: string[] }) {
+/** `psychologist` diisi hanya saat admin mengubah jadwal psikolog lain. */
+export function ScheduleForm({ slots, psychologist }: { slots: string[]; psychologist?: string }) {
   const form = useForm(actions.saveSchedule);
   const [on, setOn] = useState(() => new Set(slots));
   const count = (d: number) => HOURS.filter((h) => on.has(`${d}-${h}`)).length;
@@ -295,6 +298,7 @@ export function ScheduleForm({ slots }: { slots: string[] }) {
   });
   return (
     <Form use={form} quiet>
+      {psychologist && <input type="hidden" name="psychologist" value={psychologist} />}
       <div className="week">
         {ORDER.map((d) => (
           <fieldset key={d} className="card">
@@ -317,7 +321,7 @@ export function ScheduleForm({ slots }: { slots: string[] }) {
   );
 }
 
-type ProfileValues = Pick<Psychologist, "id" | "name" | "license" | "education" | "experience_years" | "short_bio" | "bio" | "approach" | "expertise" | "services" | "modes" | "address" | "price" | "photo" | "is_sample">;
+type ProfileValues = Pick<Psychologist, "id" | "name" | "title" | "license" | "education" | "experience_years" | "short_bio" | "bio" | "approach" | "expertise" | "services" | "modes" | "address" | "price" | "photo" | "is_sample">;
 
 /** Tanpa `p` untuk menambah psikolog, dengan `p` untuk mengubah profil yang sudah ada. */
 export function PsychologistForm({ p }: { p?: ProfileValues }) {
@@ -329,7 +333,10 @@ export function PsychologistForm({ p }: { p?: ProfileValues }) {
       {p && <input type="hidden" name="id" value={p.id} />}
       <fieldset className="card stack"><legend>Foto dan perkenalan</legend>
         <PhotoField key={p?.photo ?? "kosong"} name={p?.name ?? ""} current={p?.photo} />
-        <Field label="Nama" name="name" defaultValue={p?.name} required minLength={2} maxLength={100} />
+        <div className="two">
+          <Field label="Nama asli" name="name" defaultValue={p?.name} required minLength={2} maxLength={100} />
+          <Field label="Gelar" name="title" defaultValue={p?.title} maxLength={100} hint="Contoh: M.Psi., Psikolog. Periksa ijazah atau izinnya dulu." />
+        </div>
         <div>
           <Field label="Deskripsi singkat" name="short_bio" defaultValue={p?.short_bio} maxLength={SHORT_BIO_MAX} onChange={(e) => setShort(e.target.value.length)}
             hint="Satu kalimat untuk kartu di daftar psikolog. Bila kosong, kartu memakai awal dari teks Tentang psikolog." />

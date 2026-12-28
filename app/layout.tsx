@@ -5,6 +5,7 @@ import "./globals.css";
 import { Nav } from "@/components/nav";
 import { currentUser } from "@/lib/auth";
 import { DEMO, SERVICES, SITE } from "@/lib/config";
+import { settings } from "@/lib/settings";
 
 // Semua halaman memuat data per pengguna, jadi tidak ada yang di-cache saat build.
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const user = await currentUser();
+  const [user, { email }] = await Promise.all([currentUser(), settings()]);
   return (
     <html lang="id">
       <body>
@@ -35,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div className="foot">
               <div><strong className="foot-brand">{SITE.name}</strong><p>{SITE.tagline}</p></div>
               <nav aria-label="Layanan"><strong>Layanan</strong>{SERVICES.map((s) => <Link key={s.id} href={`/psikolog?layanan=${s.id}`}>{s.name}</Link>)}</nav>
-              <nav aria-label="Informasi"><strong>Informasi</strong><Link href="/psikolog">Cari psikolog</Link><Link href="/privasi">Kebijakan privasi</Link><a href={`mailto:${SITE.email}`}>{SITE.email}</a></nav>
+              <nav aria-label="Informasi"><strong>Informasi</strong><Link href="/psikolog">Cari psikolog</Link><Link href="/bantuan">Bantuan</Link><Link href="/syarat">Syarat layanan</Link><Link href="/privasi">Kebijakan privasi</Link><a href={`mailto:${email}`}>{email}</a></nav>
             </div>
           </div>
         </footer>

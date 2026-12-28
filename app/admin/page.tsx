@@ -6,12 +6,14 @@ import { markRefunded, toggleActive } from "@/lib/actions";
 import { requireRole } from "@/lib/auth";
 import { allPsychologists, refundsDue } from "@/lib/data";
 import { rupiah } from "@/lib/format";
+import { logAccess } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Admin" };
 
 export default async function Page() {
-  await requireRole("admin");
+  const user = await requireRole("admin");
   const [psychologists, refunds] = await Promise.all([allPsychologists(), refundsDue()]);
+  if (refunds.length) await logAccess(user, "daftar_refund");
   return (
     <div className="page">
       <div className="split"><h1>Admin</h1><a className="btn" href="#tambah">Tambah psikolog</a></div>

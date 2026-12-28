@@ -6,7 +6,7 @@ export const SITE = {
 };
 
 // Versi kebijakan privasi yang disetujui pengguna saat mendaftar.
-export const PRIVACY_VERSION = "2026-12-23";
+export const PRIVACY_VERSION = "2026-12-28";
 
 /**
  * Mode demo: pembayaran disimulasikan, akun contoh dibuat otomatis, dan ruang
@@ -33,7 +33,9 @@ export const SESSION_MINUTES = 60;
 // Ruang online dibuka sekian menit sebelum jadwal, dan ditutup sekian menit setelah sesi berakhir.
 export const ROOM_BEFORE_MINUTES = 15;
 export const ROOM_AFTER_MINUTES = 30;
-// Klien bisa mengubah atau membatalkan sesi sendiri sampai sekian jam sebelum jadwal.
+// Klien di bawah usia ini tidak bisa menyetujui sendiri, karena memerlukan persetujuan orang tua atau wali.
+export const MIN_CONSENT_AGE = 18;
+// Klien bisa mengubah atau membatalkan sesi sendiri sampai sekian jam sebelum jadwal. Nilai awal, bisa diganti admin.
 export const CHANGE_HOURS = 24;
 
 // Foto diperkecil di browser admin sebelum dikirim, jadi file aslinya boleh lebih besar dari batas server.

@@ -115,4 +115,54 @@ create table if not exists evaluations (
   comment text not null default '',
   created_at timestamptz not null default now()
 );
+-- Kolom akun dan profil yang ditambahkan belakangan. Akun lama tetap aktif.
+alter table users add column if not exists active boolean not null default true;
+alter table users add column if not exists domicile text not null default '';
+alter table psychologists add column if not exists title text not null default '';
+-- Nama dan nomor lama tetap diingat, supaya teks lama yang memuatnya tetap disamarkan dari psikolog.
+create table if not exists identity_history (
+  user_id uuid not null references users(id) on delete cascade,
+  name text not null,
+  phone text not null,
+  replaced_at timestamptz not null default now()
+);
+create index if not exists identity_history_user on identity_history(user_id);
+create table if not exists settings (
+  key text primary key,
+  value text not null
+);
+-- Isi versi yang sudah terbit tidak pernah diubah. Perbaikan selalu menjadi versi baru.
+create table if not exists consent_versions (
+  version int primary key,
+  sections jsonb not null,
+  change_note text not null default '',
+  requires_reconsent boolean not null default true,
+  published_at timestamptz not null default now(),
+  reviewed_by text not null default '',
+  reviewed_at timestamptz
+);
+-- document menyimpan isi persis yang dibaca klien saat menyetujui.
+create table if not exists consents (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references users(id),
+  psychologist_id uuid not null references psychologists(id),
+  service text not null,
+  version int not null references consent_versions(version),
+  full_name text not null,
+  age int not null,
+  whatsapp text not null,
+  email text not null,
+  domicile text not null,
+  document jsonb not null,
+  agreed_at timestamptz not null default now(),
+  unique (client_id, psychologist_id, service, version)
+);
+create table if not exists access_logs (
+  id bigserial primary key,
+  at timestamptz not null default now(),
+  actor_id uuid not null references users(id) on delete cascade,
+  action text not null,
+  detail text not null default ''
+);
+create index if not exists access_logs_actor on access_logs(actor_id, action, at);
 `;

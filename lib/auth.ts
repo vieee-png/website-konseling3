@@ -16,7 +16,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
   if (!token) return null;
   const [user] = await q<User>(
     `select u.id, u.name, u.email, u.phone, u.role from sessions s join users u on u.id=s.user_id
-     where s.token_hash=$1 and s.expires_at > now()`,
+     where s.token_hash=$1 and s.expires_at > now() and u.active`,
     [sha(token)],
   );
   return user ?? null;

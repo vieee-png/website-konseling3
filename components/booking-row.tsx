@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { serviceName } from "@/lib/config";
 import type { BookingItem } from "@/lib/data";
 import { hitungHari, jam, tanggal, tanggalPendek } from "@/lib/format";
+import { ConsentStatus } from "./consent";
 import { Icon } from "./icons";
 import { Avatar, Mode, Status } from "./ui";
 
@@ -23,6 +24,7 @@ export function BookingRow({ b, href, label, anonymous, main, note }: Props) {
         <strong>{b.partner}</strong>
         <p>{tanggal(b.starts_at)}, {jam(b.starts_at)}</p>
         <p className="muted row tight"><span>{serviceName(b.service)}</span><Mode mode={b.mode} /></p>
+        {b.status === "terkonfirmasi" && <ConsentStatus b={b} />}
         {note && <p className="small-text">{note}</p>}
       </div>
       <div className="booking-side"><Status s={b.status} /><Link className={main ? "btn small" : "btn ghost small"} href={href} aria-label={`${label}, ${anonymous ? "" : "sesi dengan "}${b.partner}, ${tanggal(b.starts_at)}`}>{label}</Link></div>
@@ -41,6 +43,7 @@ export function NextSession({ b, anonymous, children }: { b: BookingItem; anonym
         <li><Icon name="clock" />{jam(b.starts_at)}</li>
         <li><Icon name={b.mode === "online" ? "video" : "pin"} />{b.mode === "online" ? "Online lewat video call" : "Tatap muka"}</li>
       </ul>
+      <ConsentStatus b={b} />
       {children}
     </article>
   );

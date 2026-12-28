@@ -1,6 +1,7 @@
 import type { Query } from "./db";
 import { randomBytes } from "node:crypto";
 import { DEMO } from "./config";
+import { DEFAULT_CONSENT } from "./consent-default";
 import { hashPassword } from "./password";
 
 // Profil contoh. Orang-orang ini fiktif dan ditandai "Profil contoh" di website.
@@ -67,6 +68,12 @@ export async function seed(q: Query) {
     const [exists] = await q("select 1 from users where email=$1", [ADMIN_EMAIL.toLowerCase()]);
     if (!exists) await addUser(q, "Admin", ADMIN_EMAIL.toLowerCase(), "admin", ADMIN_PASSWORD);
   }
+  // Naskah contoh menjadi versi 1. Versi berikutnya diterbitkan admin.
+  await q(
+    `insert into consent_versions (version, sections, change_note) select 1, $1::jsonb, 'Naskah contoh awal'
+     where not exists (select 1 from consent_versions) on conflict do nothing`,
+    [JSON.stringify(DEFAULT_CONSENT)],
+  );
   if (!DEMO) return;
 
   const [seeded] = await q("select 1 from psychologists limit 1");

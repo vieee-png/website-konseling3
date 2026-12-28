@@ -6,11 +6,19 @@ const PHONE = /(?<!\d)(?:\+?62|0)[\s.()-]{0,3}8[1-9](?:\d{7,10}|\d{0,2}(?:[\s.-]
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+type Identity = { name: string; phone: string };
+
+/** Menyamarkan semua identitas yang pernah dipakai klien, termasuk nama dan nomor lama. */
+export function contactMask(all: Identity[]) {
+  const masks = all.map(maskOne);
+  return (text: string) => masks.reduce((t, mask) => mask(t), text);
+}
+
 /**
  * Menyamarkan kontak dan nama lengkap akun di dalam teks yang ditulis klien.
  * Nama yang hanya satu kata tidak disamarkan, karena bisa sama dengan kata biasa (Indah, Cinta, Bunga).
  */
-export function contactMask(c: { name: string; phone: string }) {
+function maskOne(c: Identity) {
   const digits = c.phone.replace(/\D/g, "").replace(/^(62|0)/, "");
   const own = digits.length >= 7 ? new RegExp(`(?<!\\d)(?:\\+?62|0)?[\\s.()-]{0,3}${[...digits].join("[\\s.()-]{0,3}")}(?!\\d)`, "g") : null;
   const words = c.name.trim().split(/\s+/);

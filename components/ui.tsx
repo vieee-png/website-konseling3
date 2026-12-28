@@ -76,7 +76,7 @@ export function PsychologistCard({ p, query = "" }: { p: Psychologist; query?: s
         <Avatar name={p.name} photo={p.photo} size="mid" />
         <Rating p={p} />
       </div>
-      <h3><Link href={href}>{p.name}</Link></h3>
+      <h3><Link href={href}>{p.name}</Link>{p.title && <small>{p.title}</small>}</h3>
       {about && <p className="about-box"><span className="clamp">{about}</span></p>}
       <Chips items={p.expertise.slice(0, 4)} />
       <ul className="meta">

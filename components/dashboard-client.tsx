@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { User } from "@/lib/auth";
-import { isOverdue, listBookings, msUntil, ownClientCode, roomOpen, roomTimes } from "@/lib/data";
-import { SERVICES } from "@/lib/config";
+import { isOverdue, listBookings, msUntil, ownClientCode, roomTimeOpen, roomTimes } from "@/lib/data";
+import { SERVICES, serviceName } from "@/lib/config";
 import { jam } from "@/lib/format";
 import { BookingRow, NextSession } from "./booking-row";
 import { Countdown } from "./countdown";
@@ -17,6 +17,8 @@ export async function ClientDashboard({ user }: { user: User }) {
   const unrated = all.filter((b) => b.status === "selesai" && !b.rating).reverse();
   const past = all.filter((b) => ["selesai", "dibatalkan", "kedaluwarsa"].includes(b.status)).reverse();
   const [next, ...later] = confirmed;
+  // Satu persetujuan berlaku untuk semua sesi online dengan psikolog dan layanan yang sama.
+  const unsigned = confirmed.filter((b, i, list) => b.consent === "belum" && list.findIndex((x) => x.consent === "belum" && x.partner_key === b.partner_key && x.service === b.service) === i);
   return (
     <div className="page">
       <header className="greet">
@@ -35,15 +37,25 @@ export async function ClientDashboard({ user }: { user: User }) {
         </section>
       )}
 
+      {unsigned.length > 0 && (
+        <section className="todo" aria-labelledby="persetujuan">
+          <h2 id="persetujuan">Perlu dibaca sebelum sesi online</h2>
+          <ul>{unsigned.map((b) => (
+            <li key={b.id}><div><strong>Informed consent, {b.partner}</strong><p>{serviceName(b.service)} online. Ruang konseling terbuka setelah Anda menyetujuinya.</p></div><Link className="btn small" href={`/sesi/${b.id}/persetujuan`} aria-label={`Baca persetujuan untuk sesi dengan ${b.partner}`}>Baca persetujuan</Link></li>
+          ))}</ul>
+        </section>
+      )}
+
       <div className="dash">
         <div className="dash-main">
           <section><h2>Sesi mendatang</h2>
             {next ? (
               <NextSession b={next}>
                 <p>{next.mode === "offline" ? "Buka detail sesi untuk melihat alamat praktik dan kode yang disebutkan saat datang."
-                  : roomOpen(next) ? "Ruang konseling sudah bisa dibuka."
+                  : next.consent === "belum" ? "Baca dan setujui informed consent dulu supaya ruang konseling bisa dibuka."
+                  : roomTimeOpen(next) ? "Ruang konseling sudah bisa dibuka."
                   : `Ruang konseling dibuka pukul ${jam(roomTimes(next).opens)} di hari sesi.`}</p>
-                <Link className="btn light" href={`/sesi/${next.id}`}>{next.mode === "online" && roomOpen(next) ? "Masuk ke sesi" : "Lihat detail sesi"}</Link>
+                <Link className="btn light" href={`/sesi/${next.id}`}>{next.consent === "sudah" && roomTimeOpen(next) ? "Masuk ke sesi" : "Lihat detail sesi"}</Link>
               </NextSession>
             ) : (
               <Empty icon="calendar" title="Anda belum punya sesi yang terkonfirmasi."><p>Pilih psikolog dan jam yang cocok untuk memulai.</p><Link className="btn" href="/psikolog">Cari psikolog</Link></Empty>
@@ -54,8 +66,8 @@ export async function ClientDashboard({ user }: { user: User }) {
           {waiting.length > 0 && <section><h2>Menunggu ringkasan psikolog</h2>
             <ul className="bookings">{waiting.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Buka sesi" note="Waktu sesi sudah lewat. Ringkasan muncul setelah psikolog menyelesaikan sesi." />)}</ul></section>}
 
-          <section><h2>Riwayat</h2>
-            {past.length ? <ul className="bookings">{past.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label={b.status === "selesai" ? "Lihat hasil" : "Lihat detail"} />)}</ul>
+          <section><div className="split"><h2>Riwayat terbaru</h2>{past.length > 0 && <Link href="/riwayat">Riwayat per psikolog</Link>}</div>
+            {past.length ? <ul className="bookings">{past.slice(0, 5).map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label={b.status === "selesai" ? "Lihat hasil" : "Lihat detail"} />)}</ul>
               : <p className="muted">Sesi yang selesai atau dibatalkan akan muncul di sini.</p>}
           </section>
         </div>
@@ -70,6 +82,7 @@ export async function ClientDashboard({ user }: { user: User }) {
           )}
           <section className="card stack"><span className="badge"><Icon name="shield" /></span><h2>Identitas Anda</h2>
             <p>Psikolog mengenal Anda sebagai <strong>Klien {code}</strong>, bukan nama, email, atau nomor telepon.</p>
+            <p><Link href="/persetujuan">Persetujuan yang pernah Anda berikan</Link></p>
             <p><Link href="/privasi">Cara kami menjaga privasi</Link></p></section>
         </aside>
       </div>

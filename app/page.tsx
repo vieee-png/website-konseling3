@@ -90,7 +90,7 @@ export default async function Home() {
             <div className="peek" aria-hidden="true"><div className="peek-row"><span className="dot" /><i /><Icon name="check" /></div><div className="peek-row dim"><span className="dot" /><i /></div><div className="peek-row dim"><span className="dot" /><i /></div></div></li>
           <li><strong>Pesan jam yang kosong</strong><p>Buat akun, tulis keluhan awal, dan bayar. Jam ditahan {HOLD_MINUTES} menit untuk Anda.</p>
             <div className="peek peek-grid" aria-hidden="true">{["09.00", "10.00", "13.00", "14.00", "15.00", "16.00"].map((t) => <span key={t} className={t === "13.00" ? "on" : undefined}>{t}</span>)}</div></li>
-          <li><strong>Jalani sesi dan simpan hasilnya</strong><p>Bertemu online atau tatap muka, lalu baca ringkasannya kapan saja di dashboard.</p>
+          <li><strong>Jalani sesi dan simpan hasilnya</strong><p>Setujui informed consent, bertemu online atau tatap muka, lalu baca ringkasannya kapan saja di dashboard.</p>
             <div className="peek peek-art" aria-hidden="true"><ServiceArt id="online" /></div></li>
         </ol>
       </section>
