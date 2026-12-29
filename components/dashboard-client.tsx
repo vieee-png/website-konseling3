@@ -64,7 +64,7 @@ export async function ClientDashboard({ user }: { user: User }) {
           </section>
 
           {waiting.length > 0 && <section><h2>Menunggu ringkasan psikolog</h2>
-            <ul className="bookings">{waiting.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Buka sesi" note="Waktu sesi sudah lewat. Ringkasan muncul setelah psikolog menyelesaikan sesi." />)}</ul></section>}
+            <ul className="bookings">{waiting.map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label="Buka sesi" note={b.psy_deleted ? "Psikolog ini sudah tidak tersedia. Hubungi pengelola lewat halaman Bantuan." : "Waktu sesi sudah lewat. Ringkasan muncul setelah psikolog menyelesaikan sesi."} />)}</ul></section>}
 
           <section><div className="split"><h2>Riwayat terbaru</h2>{past.length > 0 && <Link href="/riwayat">Riwayat per psikolog</Link>}</div>
             {past.length ? <ul className="bookings">{past.slice(0, 5).map((b) => <BookingRow key={b.id} b={b} href={`/sesi/${b.id}`} label={b.status === "selesai" ? "Lihat hasil" : "Lihat detail"} />)}</ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import * as actions from "@/lib/actions";
 import { MIN_CONSENT_AGE, SHORT_BIO_MAX } from "@/lib/config";
@@ -167,5 +168,22 @@ export function AccountList({ accounts }: { accounts: Account[] }) {
         </li>
       ))}</ul>
     </div>
+  );
+}
+
+const checkDelete = (f: FormData): Record<string, string> => (f.get("sure") ? {} : { sure: "Centang pernyataan ini untuk menghapus." });
+
+export function DeletePsychologistForm({ id }: { id: string }) {
+  const form = useForm(actions.deletePsychologist);
+  return (
+    <Form use={form} className="card stack" check={checkDelete}>
+      <input type="hidden" name="id" value={id} />
+      <div>
+        <label className="check"><input type="checkbox" name="sure" aria-describedby="sure-error" /><span>Saya mengerti bahwa penghapusan ini tidak bisa dibatalkan.</span></label>
+        <FieldError name="sure" />
+      </div>
+      <Notice state={form[0]} />
+      <div className="row"><Submit className="btn danger">Hapus psikolog</Submit><Link className="btn ghost" href="/admin#psikolog">Batal</Link></div>
+    </Form>
   );
 }

@@ -32,24 +32,39 @@ export const listPsychologists = (f: { layanan?: string; mode?: string; cari?: s
     [f.layanan || null, f.mode || null, f.cari?.trim() || null],
   );
 
-export const allPsychologists = () => q<Psychologist>(`${PSY} order by u.name`);
+export const allPsychologists = () => q<Psychologist>(`${PSY} where p.deleted_at is null order by u.name`);
 
 export async function psychologistBySlug(slug: string) {
   const [p] = await q<Psychologist>(`${PSY} where p.slug=$1 and p.active and u.active`, [slug]);
   return p ?? notFound();
 }
 
-/** Termasuk psikolog yang sedang disembunyikan. Dipakai admin dan formulir persetujuan. */
+/** Termasuk psikolog yang sedang disembunyikan, tetapi tidak yang sudah dihapus. Dipakai admin dan formulir persetujuan. */
 export async function psychologistById(id: string) {
   if (!UUID.test(id)) notFound();
-  const [p] = await q<Psychologist>(`${PSY} where p.id=$1`, [id]);
+  const [p] = await q<Psychologist>(`${PSY} where p.id=$1 and p.deleted_at is null`, [id]);
   return p ?? notFound();
+}
+
+/** Yang ikut terdampak bila psikolog ini dihapus. Hanya jumlahnya, tanpa data klien. */
+export async function deletionImpact(id: string) {
+  await releaseExpired();
+  const [n] = await q<{ paid: number; unpaid: number; overdue: number; history: boolean }>(
+    `select count(*) filter (where status='terkonfirmasi' and ${NOT_OVER})::int as paid,
+       count(*) filter (where status='menunggu')::int as unpaid,
+       count(*) filter (where status='terkonfirmasi' and not ${NOT_OVER})::int as overdue,
+       count(*) > 0 as history
+     from bookings where psychologist_id=$1`, [id]);
+  return n;
 }
 
 export async function psychologistByUser(userId: string) {
   const [p] = await q<Psychologist>(`${PSY} where p.user_id=$1`, [userId]);
   return p ?? notFound();
 }
+
+/** Sesi yang belum berakhir. Dipakai saat menghapus psikolog, supaya hitungan dan pembatalannya selalu sama. */
+export const NOT_OVER = `starts_at + interval '${SESSION_MINUTES} minutes' > now()`;
 
 export const availability = (id: string) =>
   q<{ weekday: number; hour: number }>("select weekday, hour from availability where psychologist_id=$1 order by weekday, hour", [id]);
@@ -93,6 +108,8 @@ export type BookingItem = {
   consent: "sudah" | "belum" | "tidak_perlu";
   /** Foto psikolog, hanya terisi untuk klien. */
   photo: string | null;
+  /** Psikolognya sudah dihapus admin, jadi tidak bisa dipesan atau membalas lagi. */
+  psy_deleted: boolean;
 };
 
 type BookingBase = BookingItem & {
@@ -133,10 +150,10 @@ const CLIENT_NAME = `case when b.status in ('terkonfirmasi','selesai') or y.stat
 ) then c.name else 'Calon klien' end`;
 const VIEW = {
   klien: {
-    partner: `pu.name as partner, p.slug as partner_key, ${PHOTO}`, owner: "b.client_id",
+    partner: `pu.name as partner, p.slug as partner_key, p.deleted_at is not null as psy_deleted, ${PHOTO}`, owner: "b.client_id",
     detail: `${DETAIL}, 'klien' as view, b.psychologist_id, p.slug as psy_slug, y.method as pay_method, y.reference as pay_reference`,
   },
-  psikolog: { partner: `${CLIENT_NAME} as partner, c.client_code as partner_key, null as photo`, owner: "p.user_id", detail: `${DETAIL}, 'psikolog' as view` },
+  psikolog: { partner: `${CLIENT_NAME} as partner, c.client_code as partner_key, null as photo, false as psy_deleted`, owner: "p.user_id", detail: `${DETAIL}, 'psikolog' as view` },
 };
 
 export async function listBookings(user: User): Promise<BookingItem[]> {
@@ -244,7 +261,8 @@ export const handledClients = (items: BookingItem[]) => groupByPartner(items).fi
 
 export const listAccounts = () =>
   q<{ id: string; name: string; email: string; role: string; client_code: string; active: boolean }>(
-    "select id, name, email, role, client_code, active from users order by created_at desc limit 500");
+    `select id, name, email, role, client_code, active from users u
+     where not exists (select 1 from psychologists p where p.user_id=u.id and p.deleted_at is not null) order by created_at desc limit 500`);
 
 export async function accountDomicile(user: User) {
   const [u] = await q<{ domicile: string }>("select domicile from users where id=$1", [user.id]);

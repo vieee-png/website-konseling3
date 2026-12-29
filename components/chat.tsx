@@ -5,7 +5,7 @@ import { jam } from "@/lib/format";
 
 type Msg = { id: number; mine: boolean; body: string; at: string };
 
-export function Chat({ id, partner, client }: { id: string; partner: string; client: boolean }) {
+export function Chat({ id, partner, client, closed }: { id: string; partner: string; client: boolean; closed?: boolean }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -46,14 +46,14 @@ export function Chat({ id, partner, client }: { id: string; partner: string; cli
       <h2>Chat dengan {partner}</h2>
       {client && <p className="muted">Psikolog melihat nama Anda. Email dan nomor HP di pesan Anda disamarkan otomatis.</p>}
       <div className="messages" ref={box} aria-live="polite">
-        {!messages.length && <p className="muted">Belum ada pesan. Gunakan chat untuk pertanyaan seputar sesi. Pesan tidak selalu dibalas segera.</p>}
+        {!messages.length && <p className="muted">Belum ada pesan.{!closed && " Gunakan chat untuk pertanyaan seputar sesi. Pesan tidak selalu dibalas segera."}</p>}
         {messages.map((m) => <div key={m.id} className={m.mine ? "msg mine" : "msg"}><p>{m.body}</p><time>{jam(m.at)}</time></div>)}
       </div>
       {error && <p className="notice bad" role="alert">{error}</p>}
-      <form onSubmit={send}>
+      {closed ? <p className="muted">Psikolog ini sudah tidak tersedia, jadi pesan baru tidak bisa dikirim.</p> : <form onSubmit={send}>
         <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} placeholder="Tulis pesan" aria-label="Tulis pesan" />
         <button className="btn">Kirim</button>
-      </form>
+      </form>}
     </section>
   );
 }

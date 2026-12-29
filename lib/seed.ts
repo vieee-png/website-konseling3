@@ -20,7 +20,7 @@ const SAMPLES = [
     education: ["Magister Profesi Psikologi Klinis Dewasa", "Sarjana Psikologi"],
     bio: "Bekerja dengan pasangan yang ingin memperbaiki komunikasi, mempersiapkan pernikahan, atau mengambil keputusan sulit bersama.",
     approach: "Terapi pasangan berfokus emosi (EFT).",
-    expertise: ["Komunikasi pasangan", "Pranikah", "Perceraian"], services: ["hubungan", "keluarga"],
+    expertise: ["Komunikasi pasangan", "Pranikah", "Perceraian"], services: ["hubungan", "pernikahan", "keluarga"],
     modes: ["online"], address: "",
     days: { 2: [16, 17, 19, 20], 4: [16, 17, 19, 20], 6: [10, 11, 13] },
   },
@@ -29,7 +29,7 @@ const SAMPLES = [
     education: ["Magister Profesi Psikologi Klinis Anak", "Sarjana Psikologi"],
     bio: "Membantu keluarga dengan anak dan remaja, mulai dari pola asuh, konflik di rumah, sampai kesulitan menyesuaikan diri di sekolah.",
     approach: "Terapi keluarga sistemik dan konsultasi pola asuh.",
-    expertise: ["Pola asuh", "Remaja", "Konflik keluarga"], services: ["keluarga", "akademik"],
+    expertise: ["Pola asuh", "Remaja", "Konflik keluarga"], services: ["keluarga", "anak", "akademik"],
     modes: ["online", "offline"], address: "Alamat contoh: Klinik Lantai 1, Bandung",
     days: { 1: [13, 14, 15], 2: [9, 10, 11], 4: [9, 10, 11], 6: [9, 10] },
   },
@@ -96,8 +96,17 @@ export async function seed(q: Query) {
   }
   if (!DEMO) return;
 
+  // Penanda sekali jalan, supaya contoh yang sudah dihapus atau diubah admin tidak dibuat lagi saat server mulai.
+  const first = async (key: string) => (await q("insert into settings (key, value) values ($1,'1') on conflict (key) do nothing returning key", [key])).length > 0;
+  // Profil contoh dari database lama ikut mendapat layanan baru.
+  if (await first("contoh_layanan_baru"))
+    await q(
+      `update psychologists p set services = array_append(p.services, t.service)
+       from (values ('maria-lestari-simanjuntak','anak'), ('bagas-prakoso','pernikahan')) as t(slug, service)
+       where p.slug=t.slug and p.is_sample and not t.service = any(p.services)`,
+    );
   const [seeded] = await q("select 1 from psychologists limit 1");
-  if (seeded) return;
+  if (!(await first("contoh_dibuat")) || seeded) return;
 
   // Tanpa DEMO_PASSWORD, akun demo diberi kata sandi acak sehingga tidak ada yang bisa memakainya.
   const password = process.env.DEMO_PASSWORD || randomBytes(24).toString("hex");

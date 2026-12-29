@@ -29,7 +29,7 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 - Warna dan tampilan: `app/globals.css`
 - Kebijakan privasi: `app/privasi/page.tsx`
 - Ilustrasi layanan: `components/service-art.tsx` (digambar sendiri, tanpa gambar dari situs lain)
-- Psikolog: masuk sebagai admin, buka halaman Admin, lalu tekan Ubah profil. Nama, gelar, izin praktik, layanan, tarif, dan jadwal diubah di sana. Psikolog mengubah foto, deskripsi, kompetensi, dan pendekatannya sendiri di halaman Profil.
+- Psikolog: masuk sebagai admin, buka halaman Admin, lalu tekan Ubah profil. Nama, gelar, izin praktik, layanan, tarif, dan jadwal diubah di sana. Tombol Hapus ada di daftar yang sama. Psikolog mengubah foto, deskripsi, kompetensi, dan pendekatannya sendiri di halaman Profil.
 - Kontak, psikolog penanggung jawab, dan batas ubah jadwal: Admin, lalu Konfigurasi
 - Informed consent: Admin, lalu Informed consent. Naskah awalnya ada di `lib/consent-default.ts` dan hanya dipakai saat database belum punya versi.
 - Syarat layanan dan bantuan: `app/syarat/page.tsx` dan `app/bantuan/page.tsx`
@@ -93,6 +93,14 @@ Untuk mencoba video call, buka sesi yang sama sebagai klien dan sebagai psikolog
 - Admin memilih JPG, PNG, atau WebP sampai 8 MB. Browser memperkecilnya dan membuang data lokasi, lalu server memeriksa lagi isi dan ukurannya. Nama file asli tidak dipakai. Batasnya ada di `lib/config.ts`.
 - Bintang dan jumlah ulasan dihitung dari tabel `evaluations`, yang hanya terisi setelah klien menilai sesi yang selesai. Komentar klien tidak ditampilkan di profil.
 - Database lama mendapat tabel dan kolom baru otomatis saat server mulai. Data yang sudah ada tidak berubah.
+
+## Menghapus psikolog
+
+- Admin, lalu Hapus di daftar psikolog. Halaman konfirmasi menampilkan jumlah sesi yang terdampak.
+- Psikolog yang belum pernah dipesan dihapus seluruhnya dari database.
+- Psikolog yang sudah punya janji hilang dari website dan tidak bisa masuk. Foto, jadwal, email, dan nomornya dihapus. Nama, riwayat sesi, penilaian, dan informed consent tetap tersimpan untuk klien (`psychologists.deleted_at`).
+- Sesi yang belum berlangsung dibatalkan, dan pembayarannya masuk daftar pengembalian dana.
+- Penghapusan tidak bisa dibatalkan. Untuk menutup sementara, pakai Sembunyikan. Profil contoh yang dihapus tidak dibuat lagi.
 
 ## Keamanan kode publik
 

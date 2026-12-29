@@ -7,7 +7,7 @@ import { endSession, requireRole, requireUser, safeNext, startSession } from "./
 import { DEMO, HOLD_MINUTES, MIN_CONSENT_AGE, modeName, PAYMENT_METHODS, PRIVACY_VERSION, SERVICES, SHORT_BIO_MAX } from "./config";
 import type { ConsentSection } from "./consent-default";
 import { consentDocument } from "./consent";
-import { canChange, getBooking, openSlots, psychologistById, psychologistBySlug, psychologistByUser, UUID } from "./data";
+import { canChange, getBooking, NOT_OVER, openSlots, psychologistById, psychologistBySlug, psychologistByUser, UUID } from "./data";
 import { q } from "./db";
 import { jam, tanggal } from "./format";
 import { logAccess } from "./log";
@@ -156,17 +156,20 @@ export async function createBooking(_: FormState, f: FormData): Promise<FormStat
   if (n >= 3) return { error: "Anda punya 3 pesanan yang belum dibayar. Bayar atau batalkan dulu salah satunya." };
 
   const free = psy.price === 0;
-  let id: string;
+  let created: { id: string } | undefined;
   try {
-    [{ id }] = await q<{ id: string }>(
+    [created] = await q<{ id: string }>(
       `insert into bookings (client_id, psychologist_id, service, mode, starts_at, complaint, price, status, hold_until)
-       values ($1,$2,$3,$4,$5,$6,$7,$8, now() + make_interval(mins => $9)) returning id`,
+       select $1::uuid, id, $3, $4, $5::timestamptz, $6, $7::int, $8, now() + make_interval(mins => $9)
+       from psychologists where id=$2 and active and deleted_at is null for share returning id`,
       [user.id, psy.id, service, mode, slot, complaint, psy.price, free ? "terkonfirmasi" : "menunggu", HOLD_MINUTES],
     );
   } catch (e) {
     if (isDuplicate(e)) return TAKEN;
     throw e;
   }
+  if (!created) return { error: "Psikolog ini baru saja tidak tersedia. Pilih psikolog lain.", field: "slot" };
+  const { id } = created;
   redirect(free ? `/sesi/${id}?baru=1` : `/bayar/${id}`);
 }
 
@@ -412,6 +415,7 @@ export async function setAccountActive(f: FormData) {
   const id = text(f, "id");
   const active = f.get("active") === "1";
   if (!UUID.test(id) || id === user.id) return;
+  if ((await q("select 1 from psychologists where user_id=$1 and deleted_at is not null", [id])).length) return;
   await q("with s as (delete from sessions where user_id=$1 and not $2::boolean) update users set active=$2::boolean where id=$1", [id, active]);
   await logAccess(user, "ubah_akun", `${active ? "Aktifkan" : "Nonaktifkan"} ${id.slice(0, 8)}`, true);
   revalidatePath("/admin/akun");
@@ -473,8 +477,37 @@ export async function reviewConsent(_: FormState, f: FormData): Promise<FormStat
 
 export async function toggleActive(f: FormData) {
   await requireRole("admin");
-  await q("update psychologists set active = not active where id=$1", [text(f, "id")]);
+  await q("update psychologists set active = not active where id=$1 and deleted_at is null", [text(f, "id")]);
   revalidatePath("/admin");
+}
+
+/**
+ * Psikolog tanpa janji dihapus seluruhnya. Bila sudah punya janji, datanya masih dirujuk riwayat klien, jadi akunnya
+ * ditutup, foto, jadwal, dan kontaknya dihapus, dan sesi yang belum berlangsung dibatalkan.
+ */
+export async function deletePsychologist(_: FormState, f: FormData): Promise<FormState> {
+  const user = await requireRole("admin");
+  const psy = await psychologistById(text(f, "id"));
+  if (f.get("sure") !== "on") return { error: "Centang pernyataan di atas untuk menghapus.", field: "sure" };
+  try {
+    await q("delete from users where id=$1 and role='psikolog'", [psy.user_id]);
+  } catch (e) {
+    if ((e as { code?: string })?.code !== "23503") throw e; // 23503: masih dirujuk janji atau persetujuan
+    await q(
+      `with d as (update psychologists set active=false, deleted_at=now() where id=$1 and deleted_at is null returning id, user_id),
+       u as (update users set active=false, phone='', email='dihapus-' || id::text where id in (select user_id from d)),
+       s as (delete from sessions where user_id in (select user_id from d)),
+       a as (delete from availability where psychologist_id in (select id from d)),
+       p as (delete from psychologist_photos where psychologist_id in (select id from d)),
+       b as (update bookings set status='dibatalkan' where psychologist_id in (select id from d)
+         and (status='menunggu' or (status='terkonfirmasi' and ${NOT_OVER})) returning id)
+       update payments set status='perlu_refund' where status='lunas' and booking_id in (select id from b)`,
+      [psy.id],
+    );
+  }
+  await logAccess(user, "hapus_psikolog", psy.name, true);
+  revalidatePath("/", "layout");
+  redirect("/admin?hapus=1#psikolog");
 }
 
 export async function markRefunded(f: FormData) {

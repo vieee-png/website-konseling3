@@ -10,7 +10,7 @@ import { logAccess } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Admin" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/admin">) {
   const user = await requireRole("admin");
   const [psychologists, refunds] = await Promise.all([allPsychologists(), refundsDue()]);
   if (refunds.length) await logAccess(user, "daftar_refund");
@@ -23,7 +23,8 @@ export default async function Page() {
         <li key={r.booking_id} className="booking"><Avatar name={r.name} /><div><strong>{r.name}</strong><p>{rupiah(r.amount)} lewat {r.method}, nomor {r.reference}</p><p className="muted">{r.email}</p></div>
           <form className="booking-side" action={markRefunded}><input type="hidden" name="id" value={r.booking_id} /><button className="btn small">Tandai sudah dikembalikan</button></form></li>
       ))}</ul> : <p className="muted">Tidak ada dana yang perlu dikembalikan.</p>}
-      <h2>Psikolog</h2>
+      <h2 id="psikolog">Psikolog</h2>
+      {(await searchParams).hapus && <p className="notice good" role="status">Psikolog sudah dihapus.</p>}
       {psychologists.length ? <ul className="bookings">{psychologists.map((p) => {
         const missing = [!p.photo && "foto", !p.short_bio && "deskripsi singkat"].filter(Boolean).join(" dan ");
         return (
@@ -31,6 +32,7 @@ export default async function Page() {
             <div className="booking-side">
               <Link className="btn small" href={`/admin/psikolog/${p.id}`} aria-label={`Ubah profil ${p.name}`}>Ubah profil</Link>
               <form action={toggleActive}><input type="hidden" name="id" value={p.id} /><button className="btn ghost small" aria-label={`${p.active ? "Sembunyikan" : "Tampilkan"} ${p.name}`}>{p.active ? "Sembunyikan" : "Tampilkan"}</button></form>
+              <Link className="btn ghost small remove" href={`/admin/psikolog/${p.id}/hapus`} aria-label={`Hapus ${p.name}`}>Hapus</Link>
             </div></li>
         );
       })}</ul> : <p className="muted">Belum ada psikolog.</p>}

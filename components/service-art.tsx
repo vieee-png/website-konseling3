@@ -56,6 +56,18 @@ const SCENES: Record<string, ReactNode> = {
       <Figure x={161} y={162} s={0.68} body="#ffc85c" hair="#3a2418" skin={0} />
     </>
   ),
+  anak: (
+    <>
+      <rect width="320" height="176" fill="#d6e6f5" />
+      <circle cx="58" cy="44" r="20" fill="#ffc85c" /><path d="M206 44q4-16 20-13 9-14 23-3 17-2 17 16z" fill="#fff" />
+      <path d="M0 138Q160 118 320 138V176H0z" fill="#8fc09a" /><path d="M0 154Q160 142 320 154V176H0z" fill="#4e9a70" />
+      <Figure x={122} y={162} s={1.05} body="#14523f" hair="#3a2418" look="panjang" skin={1} />
+      <Figure x={186} y={164} s={0.7} body="#ff7a4d" hair="#3a2418" skin={1} />
+      <path d="M205 134Q226 104 244 86" fill="none" stroke="#6b3f2a" strokeWidth="2" /><path d="M244 86l-3-27 24-13 9 26z" fill="#e5532d" /><path d="M244 86l21-40M241 59l33 13" stroke="#fff" strokeWidth="2" />
+      <rect x="226" y="146" width="20" height="18" rx="3" fill="#ffc85c" /><rect x="247" y="146" width="20" height="18" rx="3" fill="#c8401c" /><rect x="237" y="127" width="20" height="18" rx="3" fill="#2f8a63" />
+      <Leafy x={56} y={164} />
+    </>
+  ),
   hubungan: (
     <>
       <rect width="320" height="176" fill="#ffd3c2" />
@@ -68,6 +80,19 @@ const SCENES: Record<string, ReactNode> = {
       <Figure x={114} y={152} s={0.96} body="#14523f" hair="#3a2418" skin={2} />
       <Figure x={206} y={152} s={0.96} body="#e5532d" hair="#5b3420" look="panjang" />
       <path d="M58 148h204v10H58z" fill="#6b3f2a" /><path d="M78 158v12M242 158v12" stroke="#4a2a1c" strokeWidth="7" strokeLinecap="round" />
+    </>
+  ),
+  pernikahan: (
+    <>
+      <rect width="320" height="176" fill="#fbe3d6" />
+      <path d="M0 140Q160 122 320 140V176H0z" fill="#8fc09a" /><path d="M0 154Q160 144 320 154V176H0z" fill="#4e9a70" />
+      <path d="M78 158V88a82 72 0 0 1 164 0v70" fill="none" stroke="#a4673f" strokeWidth="8" />
+      <g fill="#2f8a63"><circle cx="82" cy="72" r="14" /><circle cx="104" cy="40" r="15" /><circle cx="138" cy="20" r="14" /><circle cx="184" cy="20" r="14" /><circle cx="217" cy="40" r="15" /><circle cx="238" cy="72" r="14" /></g>
+      <g fill="#e5532d"><circle cx="92" cy="56" r="8" /><circle cx="161" cy="16" r="9" /><circle cx="229" cy="56" r="8" /></g><g fill="#fff"><circle cx="120" cy="28" r="7" /><circle cx="201" cy="28" r="7" /></g>
+      <Figure x={132} y={162} s={1.02} body="#14523f" hair="#3a2418" skin={1} />
+      <Figure x={190} y={162} s={0.98} body="#fff" hair="#f2dcc0" look="hijab" />
+      <circle cx="154" cy="146" r="9" fill="none" stroke="#e6a52e" strokeWidth="4" /><circle cx="167" cy="146" r="9" fill="none" stroke="#ffc85c" strokeWidth="4" />
+      <Leafy x={44} y={166} /><Leafy x={278} y={166} />
     </>
   ),
   akademik: (
