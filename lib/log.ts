@@ -12,6 +12,7 @@ export const LOG_ACTIONS = {
   daftar_refund: "Membuka data pengembalian dana",
   ubah_akun: "Mengubah status akun",
   ubah_jadwal: "Mengubah jadwal psikolog",
+  hapus_psikolog: "Menghapus psikolog",
   ubah_konfigurasi: "Mengubah konfigurasi layanan",
   terbit_versi: "Menerbitkan versi informed consent",
   sahkan_versi: "Mencatat pengesahan informed consent",

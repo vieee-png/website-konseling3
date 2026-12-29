@@ -17,12 +17,15 @@ export const DEMO = process.env.DEMO_MODE
   ? process.env.DEMO_MODE === "true"
   : process.env.NODE_ENV !== "production";
 
+// `id` tersimpan di profil psikolog, janji, dan persetujuan. Nama boleh diganti, tetapi `id` jangan diubah.
 export const SERVICES = [
   { id: "individu", name: "Konseling individu", desc: "Cemas, stres, sedih berkepanjangan, atau hal yang sulit diceritakan ke orang lain." },
   { id: "keluarga", name: "Konseling keluarga", desc: "Komunikasi orang tua dan anak, konflik di rumah, dan pola asuh." },
-  { id: "hubungan", name: "Konseling hubungan", desc: "Pasangan, persiapan menikah, perselisihan, dan perpisahan." },
+  { id: "anak", name: "Konseling anak", desc: "Emosi, perilaku, dan kesulitan anak di rumah atau sekolah. Dipesan oleh orang tua atau wali." },
+  { id: "hubungan", name: "Konseling hubungan", desc: "Komunikasi dengan pasangan, perselisihan, dan perpisahan." },
+  { id: "pernikahan", name: "Konseling pernikahan", desc: "Persiapan menikah, penyesuaian setelah menikah, dan konflik suami istri." },
   { id: "akademik", name: "Konseling akademik", desc: "Motivasi belajar, tekanan kuliah, dan pilihan jurusan." },
-  { id: "diri", name: "Konseling pengembangan diri", desc: "Kepercayaan diri, arah karier, kebiasaan, dan batasan diri." },
+  { id: "diri", name: "Konseling perkembangan", desc: "Kepercayaan diri, arah karier, kebiasaan, dan batasan diri." },
 ] as const;
 
 export const serviceName = (id: string) => SERVICES.find((s) => s.id === id)?.name ?? id;

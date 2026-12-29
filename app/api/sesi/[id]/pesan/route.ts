@@ -21,6 +21,7 @@ export async function GET(req: Request, ctx: Ctx) {
 export async function POST(req: Request, ctx: Ctx) {
   const a = await access(ctx);
   if (!a) return Response.json({ error: "Tidak ditemukan" }, { status: 404 });
+  if (a.b.psy_deleted) return Response.json({ error: "Psikolog sudah tidak tersedia" }, { status: 409 });
   const { body } = await req.json().catch(() => ({}));
   const clean = typeof body === "string" ? body.trim().slice(0, 2000) : "";
   if (!clean) return Response.json({ error: "Pesan kosong" }, { status: 400 });

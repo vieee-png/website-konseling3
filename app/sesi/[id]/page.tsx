@@ -40,6 +40,7 @@ function explain(b: Booking): { icon: IconName; title: string; body: string } {
       : b.pay_status === "refund" ? "Dana sudah dikembalikan oleh admin." : client ? "Tidak ada pembayaran yang tercatat untuk sesi ini." : "Klien tidak melakukan pembayaran untuk sesi ini.",
   };
   if (b.status === "selesai") return { icon: "note", title: "Sesi sudah selesai", body: client ? "Ringkasan dan saran psikolog ada di bawah ini. Anda bisa membacanya lagi kapan saja." : "Klien sudah bisa membaca ringkasan Anda. Catatan masih bisa diperbaiki." };
+  if (isOverdue(b) && b.psy_deleted) return { icon: "clock", title: "Waktu sesi sudah lewat", body: "Psikolog ini sudah tidak tersedia, jadi ringkasan tidak bisa ditambahkan. Hubungi pengelola lewat halaman Bantuan." };
   if (isOverdue(b)) return { icon: "clock", title: "Waktu sesi sudah lewat", body: client ? "Ringkasan akan muncul di halaman ini setelah psikolog menyelesaikan sesi. Bila sesi belum terlaksana, tulis di chat." : "Isi ringkasan di bawah, lalu selesaikan sesi supaya klien bisa membacanya." };
   return b.mode === "online"
     ? { icon: "check", title: "Sesi terkonfirmasi", body: `Sesi berlangsung lewat video call di halaman ini. ${client ? "Anda" : "Klien"} tidak perlu memasang aplikasi.` }
@@ -112,8 +113,8 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
 
       <section className={`state ${b.status}`} aria-label="Status sesi">
         <span className="badge"><Icon name={info.icon} /></span>
-        <div><h2>{info.title}</h2><p>{info.body}</p>
-          {b.view === "klien" && ["dibatalkan", "kedaluwarsa"].includes(b.status) && <div className="row"><Link className="btn" href={`/psikolog/${b.psy_slug}?layanan=${b.service}&mode=${b.mode}#jadwal`}>Pilih jam lagi</Link><Link className="btn ghost" href="/psikolog">Lihat psikolog lain</Link></div>}
+        <div><h2>{info.title}</h2><p>{info.body}{b.status === "dibatalkan" && b.psy_deleted && " Psikolog ini sudah tidak tersedia di website."}</p>
+          {b.view === "klien" && ["dibatalkan", "kedaluwarsa"].includes(b.status) && <div className="row">{!b.psy_deleted && <Link className="btn" href={`/psikolog/${b.psy_slug}?layanan=${b.service}&mode=${b.mode}#jadwal`}>Pilih jam lagi</Link>}<Link className="btn ghost" href="/psikolog">Lihat psikolog lain</Link></div>}
         </div>
       </section>
 
@@ -123,7 +124,8 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
           <h3>Ringkasan sesi</h3><p className="pre">{b.summary}</p>
           {b.recommendation && <><h3>Rekomendasi tindak lanjut</h3><p className="pre">{b.recommendation}</p></>}
           {b.follow_up && <><h3>Sesi berikutnya</h3><p>Disarankan sekitar {tanggal(`${b.follow_up}T12:00:00+07:00`)}.</p></>}
-          <div className="row"><Link className="btn accent" href={`/psikolog/${b.psy_slug}?layanan=${b.service}&mode=${b.mode}#jadwal`}>Pesan sesi berikutnya</Link></div>
+          <div className="row">{b.psy_deleted ? <Link className="btn accent" href={`/psikolog?layanan=${b.service}&mode=${b.mode}`}>Cari psikolog lain</Link>
+            : <Link className="btn accent" href={`/psikolog/${b.psy_slug}?layanan=${b.service}&mode=${b.mode}#jadwal`}>Pesan sesi berikutnya</Link>}</div>
         </section>
       )}
 
@@ -197,7 +199,7 @@ export default async function Page({ params, searchParams }: PageProps<"/sesi/[i
             {!psy && !change && active && <p className="muted">Jadwal bisa diubah atau dibatalkan sendiri sampai {change_hours} jam sebelum sesi. Setelah itu, tulis di chat supaya psikolog bisa membantu.</p>}
           </section>
         </div>
-        {talk && <Chat id={id} partner={partner} client={!psy} />}
+        {talk && <Chat id={id} partner={partner} client={!psy} closed={b.psy_deleted} />}
       </div>
     </div>
   );
